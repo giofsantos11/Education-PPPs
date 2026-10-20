@@ -1,0 +1,32 @@
+template_row,PaperID,new_subject,new_programage,new_yearlevel,es,se,label,source,reason
+43,9,Language,,,-0.055,0.053,ITT,"Paper 9, Table 4 col (2) reduced form, ELA, PDF p.25 (replaces 2SLS row 43)",ITT printed in the paper; the database holds only the per-participant estimate
+44,9,Math,,,-0.281,0.061,ITT,"Paper 9, Table 4 col (2) reduced form, Math, PDF p.25 (replaces 2SLS row 44)",ITT printed in the paper; the database holds only the per-participant estimate
+197,50,Language,,,0.161,0.057,ITT,"Paper 50, Table 10 col (4) reduced form, middle school ELA, PDF p.31 (replaces row 197)",ITT printed in the paper; the database holds only the per-participant estimate
+196,50,Language,,,0.094,0.041,ITT,"Paper 50, Table 10 col (4) reduced form, high school ELA, PDF p.31 (replaces row 196)",ITT printed in the paper; the database holds only the per-participant estimate
+199,50,Math,,,0.468,0.068,ITT,"Paper 50, Table 10 col (4) reduced form, middle school Math, PDF p.31 (replaces row 199)",ITT printed in the paper; the database holds only the per-participant estimate
+198,50,Math,,,0.109,0.052,ITT,"Paper 50, Table 10 col (4) reduced form, high school Math, PDF p.31 (replaces row 198)",ITT printed in the paper; the database holds only the per-participant estimate
+118,21,Language,,,0.0918919,0.0459459,ITT,"Paper 21, Table 4B.1, NYC Year Two reading ITT 3.4 (1.7) NPR / 37, PDF p.35 (replaces row 118)",ITT printed in the paper; the database holds only the per-participant estimate
+120,21,Language,,,0.1108108,0.0621622,ITT,"Paper 21, Table 4B.3, Dayton Year Two reading ITT 4.1 (2.3) NPR / 37, PDF p.36 (replaces row 120)",ITT printed in the paper; the database holds only the per-participant estimate
+122,21,Language,,,0.0891892,0.0378378,ITT,"Paper 21, Table 4B.2, DC Year Two reading ITT 3.3 (1.4) NPR / 37, PDF p.36 (replaces row 122)",ITT printed in the paper; the database holds only the per-participant estimate
+125,21,Math,,,0.0837838,0.0513514,ITT,"Paper 21, Table 4B.1, NYC Year Two math ITT 3.1 (1.9) NPR / 37, PDF p.35 (replaces row 125)",ITT printed in the paper; the database holds only the per-participant estimate
+127,21,Math,,,0.0756757,0.0621622,ITT,"Paper 21, Table 4B.3, Dayton Year Two math ITT 2.8 (2.3) NPR / 37, PDF p.36 (replaces row 127)",ITT printed in the paper; the database holds only the per-participant estimate
+128,21,Math,,,0.1162162,0.0378378,ITT,"Paper 21, Table 4B.2, DC Year Two math ITT 4.3 (1.4) NPR / 37, PDF p.36 (replaces row 128)",ITT printed in the paper; the database holds only the per-participant estimate
+142,22,Math,,,0.18,0.03,ITT,"Paper 22, Table 3 col 5 (ITT, controls), wave 2 math, PDF p.17 (replaces TOT row 142)",ITT printed in the paper; the database holds only the per-participant estimate
+353,140,Language,,,0.16,0.03,ITT,"Paper 140, Table 2 Panel A col 8 (ITT, controls), year 3 English, PDF p.9 (row 353 holds the math ToT under a Language label)",ITT printed in the paper; the database holds only the per-participant estimate
+353,140,Math,,,0.21,0.04,ITT,"Paper 140, Table 2 Panel A col 8 (ITT, controls), year 3 math, PDF p.9 (new math unit)",ITT printed in the paper; the database holds only the per-participant estimate
+231,68,Language,,,0.059,0.041,ITT,"Paper 68, Table 3 col 1 lottery reduced form, ELA, PDF p.13 (replaces 2SLS row 231)",ITT printed in the paper; the database holds only the per-participant estimate
+233,68,Math,,,0.284,0.05,ITT,"Paper 68, Table 3 col 1 lottery reduced form, math, PDF p.13 (replaces 2SLS row 233)",ITT printed in the paper; the database holds only the per-participant estimate
+344,112,Math,,,0.090078,0.0368331,ITT,"Paper 112 (NBER WP 5964), Table 5a col (4) years since selection, 1994 math 1.685 (0.689) NCE / SD 18.706, PDF p.27 (replaces IV row 344)",ITT printed in the paper; the database holds only the per-participant estimate
+343,112,Language,,,0.0354135,0.0346757,ITT,"Paper 112 (NBER WP 5964), Table 5b col (4) years since selection, 1994 reading 0.576 (0.564) NCE / SD 16.265, PDF p.28 (replaces IV row 343)",ITT printed in the paper; the database holds only the per-participant estimate
+345,113,Other,,,0.006,0.017,ITT,"Paper 113, Table 3 Panel A col 2 (reduced form of SEP voucher eligibility at the cut-off), PDF p.24; same outcome as row 345",Eligibility for the targeted voucher is the offer; the paper prints its reduced form
+329,92,Other,,,-0.173846,0.273077,keep,"Paper 92, Table 3 col 1 written exam (Danish and math), -0.226 (0.355), divided by the written-exam SD 1.3 (Table A1, PDF p.20), PDF p.13",The author's primary outcome is the written exam (PDF p.9); row 329 is the oral-exam robustness column
+236,80,Language,,,-0.093,0.007,keep,"Paper 80, Table 5 col (6), pooled charter effect, LA grades 1-6, PDF p.9",The paper prints pooled estimates; the database holds school-age categories
+242,80,Language,,,-0.005,0.009,keep,"Paper 80, Table 5 col (10), pooled charter effect, LA grades 7-11, PDF p.9",As above
+248,80,Math,,,-0.059,0.007,keep,"Paper 80, Table 5 col (2), pooled charter effect, math grades 1-6, PDF p.9",As above
+258,83,Language,,,-0.065,0.041,keep,"Paper 83, Table 3 student fixed effects, reading, PDF p.10",The paper's program average; the database holds school-age rows of non-converted charters (Table 9)
+260,83,Math,,,0.048,0.041,keep,"Paper 83, Table 3 student fixed effects, math, PDF p.10",As above
+262,84,Language,,,-0.010085,0.004348,keep,"Paper 84, Table 5 value added, reading -0.474 (t 2.32), divided by SD 47 (PDF p.14), PDF p.16",The author's average effect; the database holds school-age categories (Table 6)
+267,84,Math,,,-0.024531,0.003791,keep,"Paper 84, Table 5 value added, math -1.202 (t 6.47), divided by SD 49, PDF p.16",As above
+332,106,Other,,,-0.056,0.024,keep,"Paper 106, Table 2 col 7, full sample, PDF p.34",Rows 331 and 333 are gender groups labelled All; row 332 is the full sample
+175,34,Math,,,0.257,0.084,keep,"Paper 34, Table 3.4, 2SLS, 2007-2008 pooled cohorts, PDF p.123",Row 174 (2007 cohort) lies inside the pooled sample of row 175; keep the pooled estimate only
+321,90,Other,,,0.248776,0.128995,keep,"Paper 90, Table 3 col 6 (row 321)",Row 322 rescales the same coefficient with the SD of another group; keep row 321 only

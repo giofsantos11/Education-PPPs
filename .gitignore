@@ -1,0 +1,10 @@
+# Outputs of a run
+Temp/
+Tables/
+logs/
+*.log
+
+# Python and system files
+__pycache__/
+*.pyc
+.DS_Store

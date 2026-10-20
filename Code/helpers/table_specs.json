@@ -1,0 +1,1339 @@
+[
+ {
+  "table": "Table 2",
+  "workbook": "ALL",
+  "sheet": "Country Context",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Country Group",
+    "label": "Country Group",
+    "rows": [
+     {
+      "candidates": [
+       "Low & middle inc."
+      ],
+      "label": "Low & middle inc.",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Other high inc."
+      ],
+      "label": "Other high inc.",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "US only"
+      ],
+      "label": "US only",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Table 3",
+  "workbook": "RELCOST",
+  "sheet": "Country Context",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Country Group",
+    "label": "Country Group",
+    "rows": [
+     {
+      "candidates": [
+       "Low & middle inc."
+      ],
+      "label": "Low & middle inc.",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Other high inc."
+      ],
+      "label": "Other high inc.",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "US only"
+      ],
+      "label": "US only",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Table 4",
+  "workbook": "RELCOST",
+  "sheet": "Design Components",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "PPP type",
+    "label": "PPP type",
+    "rows": [
+     {
+      "candidates": [
+       "Charter"
+      ],
+      "label": "Charter",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Voucher"
+      ],
+      "label": "Voucher",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Year level",
+    "label": "Year level",
+    "rows": [
+     {
+      "candidates": [
+       "Primary"
+      ],
+      "label": "Primary",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Secondary"
+      ],
+      "label": "Secondary",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Table 5",
+  "workbook": "RELCOST",
+  "sheet": "Sample Type",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Sample population",
+    "label": "Sample population",
+    "rows": [
+     {
+      "candidates": [
+       "All"
+      ],
+      "label": "All",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Low income"
+      ],
+      "label": "Low income",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Racial minorities"
+      ],
+      "label": "Racial minorities",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Rural"
+      ],
+      "label": "Rural",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Table 7",
+  "workbook": "RELCOST",
+  "sheet": "Methodology",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Methodology",
+    "label": "Methodology",
+    "rows": [
+     {
+      "candidates": [
+       "Correlational",
+       "Value-added model"
+      ],
+      "label": "Value-added model",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Experimental"
+      ],
+      "label": "Experimental",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Quasi-experimental"
+      ],
+      "label": "Quasi-experimental",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Publication status",
+    "label": "Publication status",
+    "rows": [
+     {
+      "candidates": [
+       "Not published"
+      ],
+      "label": "Not published",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Published - Econ"
+      ],
+      "label": "Published - Econ",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Published - No Econ"
+      ],
+      "label": "Published - No Econ",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Table 8",
+  "workbook": "ALL",
+  "sheet": "Methodology",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Methodology",
+    "label": "Methodology",
+    "rows": [
+     {
+      "candidates": [
+       "Correlational"
+      ],
+      "label": "Value-added model",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Experimental"
+      ],
+      "label": "Experimental",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Quasi-experimental"
+      ],
+      "label": "Quasi-experimental",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Publication status",
+    "label": "Publication status",
+    "rows": [
+     {
+      "candidates": [
+       "Not published"
+      ],
+      "label": "Not published",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Published - Econ"
+      ],
+      "label": "Published - Econ",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Published - No Econ"
+      ],
+      "label": "Published - No Econ",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Appendix A",
+  "workbook": "ALL",
+  "sheet": "Program Name",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Canada",
+    "label": "Canada",
+    "rows": [
+     {
+      "candidates": [
+       "Quebec private school subsidies"
+      ],
+      "label": "Quebec private school subsidies",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Chile",
+    "label": "Chile",
+    "rows": [
+     {
+      "candidates": [
+       "Chile SEP vouchers"
+      ],
+      "label": "Chile SEP vouchers",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Chile universal vouchers"
+      ],
+      "label": "Chile universal vouchers",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Colombia",
+    "label": "Colombia",
+    "rows": [
+     {
+      "candidates": [
+       "Bogota private school susbidies"
+      ],
+      "label": "Bogotá private school subsidies",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Colegios en Concesion"
+      ],
+      "label": "Colegios en Concesión",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "PACES"
+      ],
+      "label": "PACES",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Denmark",
+    "label": "Denmark",
+    "rows": [
+     {
+      "candidates": [
+       "Denmark vouchers"
+      ],
+      "label": "Denmark vouchers",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "India",
+    "label": "India",
+    "rows": [
+     {
+      "candidates": [
+       "Andhra Pradesh voucher experiment"
+      ],
+      "label": "Andhra Pradesh voucher experiment",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "ENABLE voucher"
+      ],
+      "label": "ENABLE voucher",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "India's Right to Education Act vouchers"
+      ],
+      "label": "India’s Right to Education Act vouchers",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Liberia",
+    "label": "Liberia",
+    "rows": [
+     {
+      "candidates": [
+       "Liberia Education Advancement Program"
+      ],
+      "label": "Liberia Education Advancement Program",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Mexico",
+    "label": "Mexico",
+    "rows": [
+     {
+      "candidates": [
+       "Mexico vouchers"
+      ],
+      "label": "Mexico vouchers",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Netherlands",
+    "label": "Netherlands",
+    "rows": [
+     {
+      "candidates": [
+       "Netherlands"
+      ],
+      "label": "Netherlands",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Netherlands school choice"
+      ],
+      "label": "Netherlands school choice",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Pakistan",
+    "label": "Pakistan",
+    "rows": [
+     {
+      "candidates": [
+       "Punjab School Support Program (PSSP)"
+      ],
+      "label": "Punjab School Support Program (PSSP)",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Sindh Education Foundation (SEF)"
+      ],
+      "label": "Sindh Education Foundation (SEF)",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Peru",
+    "label": "Peru",
+    "rows": [
+     {
+      "candidates": [
+       "Fe y Alegria"
+      ],
+      "label": "Fe y Alegria",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Philippines",
+    "label": "Philippines",
+    "rows": [
+     {
+      "candidates": [
+       "Education Service Contracting"
+      ],
+      "label": "Education Service Contracting",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Sweden",
+    "label": "Sweden",
+    "rows": [
+     {
+      "candidates": [
+       "Sweden independent schools"
+      ],
+      "label": "Sweden independent schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "UK",
+    "label": "UK",
+    "rows": [
+     {
+      "candidates": [
+       "Academies (UK)"
+      ],
+      "label": "Academies (UK)",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "US",
+    "label": "US",
+    "rows": [
+     {
+      "candidates": [
+       "Arizona charter schools"
+      ],
+      "label": "Arizona charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Boston KIPP"
+      ],
+      "label": "Boston KIPP",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Boston UP Academy"
+      ],
+      "label": "Boston UP Academy",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Boston charter school"
+      ],
+      "label": "Boston charter school",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Charlotte Scholarship Fund",
+       "Charlotte Children's Scholarship Fund"
+      ],
+      "label": "Charlotte Children’s Scholarship Fund",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "DC Opportunity Scholarship"
+      ],
+      "label": "DC Opportunity Scholarship",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "DC charter schools"
+      ],
+      "label": "DC charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Dayton PACE"
+      ],
+      "label": "Dayton PACE",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Florida charter schools"
+      ],
+      "label": "Florida charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Indiana virtual charter schools",
+       "Indiana charter schools"
+      ],
+      "label": "Indiana charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Indianapolis charter schools"
+      ],
+      "label": "Indianapolis charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "KIPP multiple states"
+      ],
+      "label": "KIPP multiple states",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Los Angeles charter schools"
+      ],
+      "label": "Los Angeles charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Louisiana Scholarship"
+      ],
+      "label": "Louisiana Scholarship",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Massachusetts charter schools"
+      ],
+      "label": "Massachusetts charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Milwaukee Parental Choice Program"
+      ],
+      "label": "Milwaukee Parental Choice Program",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Milwaukee charter schools"
+      ],
+      "label": "Milwaukee charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Multiple charter schools"
+      ],
+      "label": "Multiple charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Multiple voucher programs"
+      ],
+      "label": "Multiple voucher programs",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "NY School Choice Scholarship"
+      ],
+      "label": "NY School Choice Scholarship",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "NYC Promise Academy"
+      ],
+      "label": "NYC Promise Academy",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "New Orleans RSD"
+      ],
+      "label": "New Orleans RSD",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "North Carolina charter schools"
+      ],
+      "label": "North Carolina charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Ohio online charter schools"
+      ],
+      "label": "Ohio online charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Texas charter schools"
+      ],
+      "label": "Texas charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Toledo Scholarship Fund",
+       "Toledo Children's Scholarship Fund"
+      ],
+      "label": "Toledo Children’s Scholarship Fund",
+      "label_from_match": false,
+      "omit_if_missing": false
+     },
+     {
+      "candidates": [
+       "Utah charter schools"
+      ],
+      "label": "Utah charter schools",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Uganda",
+    "label": "Uganda",
+    "rows": [
+     {
+      "candidates": [
+       "Universal Secondary Education Program"
+      ],
+      "label": "Universal Secondary Education Program",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Uruguay",
+    "label": "Uruguay",
+    "rows": [
+     {
+      "candidates": [
+       "Liceo Jubilar"
+      ],
+      "label": "Liceo Jubilar",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   },
+   {
+    "group": "Venezuela",
+    "label": "Venezuela",
+    "rows": [
+     {
+      "candidates": [
+       "Fe y Alegria"
+      ],
+      "label": "Fe y Alegria",
+      "label_from_match": false,
+      "omit_if_missing": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "table": "Appendix B",
+  "workbook": "RELCOST",
+  "sheet": "Program Name",
+  "header": [
+   "Group",
+   "Category",
+   "Combined",
+   "Language",
+   "Math"
+  ],
+  "subjects": [
+   [
+    "Other",
+    "Combined"
+   ],
+   [
+    "Language"
+   ],
+   [
+    "Math"
+   ]
+  ],
+  "groups": [
+   {
+    "group": "Canada",
+    "label": "Canada",
+    "rows": [
+     {
+      "candidates": [
+       "Quebec private school subsidies"
+      ],
+      "label": "Quebec private school subsidies",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Chile",
+    "label": "Chile",
+    "rows": [
+     {
+      "candidates": [
+       "Chile universal vouchers"
+      ],
+      "label": "Chile universal vouchers",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Colombia",
+    "label": "Colombia",
+    "rows": [
+     {
+      "candidates": [
+       "Colegios en Concesion"
+      ],
+      "label": "Colegios en Concesion",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "PACES"
+      ],
+      "label": "PACES",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Denmark",
+    "label": "Denmark",
+    "rows": [
+     {
+      "candidates": [
+       "Denmark vouchers"
+      ],
+      "label": "Denmark vouchers",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "India",
+    "label": "India",
+    "rows": [
+     {
+      "candidates": [
+       "Andhra Pradesh voucher experiment"
+      ],
+      "label": "Andhra Pradesh voucher experiment",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Liberia",
+    "label": "Liberia",
+    "rows": [
+     {
+      "candidates": [
+       "Liberia Education Advancement Program"
+      ],
+      "label": "Liberia Education Advancement Program",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Mexico",
+    "label": "Mexico",
+    "rows": [
+     {
+      "candidates": [
+       "Mexico vouchers"
+      ],
+      "label": "Mexico vouchers",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Pakistan",
+    "label": "Pakistan",
+    "rows": [
+     {
+      "candidates": [
+       "Punjab School Support Program (PSSP)"
+      ],
+      "label": "Punjab School Support Program (PSSP)",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Sindh Education Foundation (SEF)"
+      ],
+      "label": "Sindh Education Foundation (SEF)",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Sweden",
+    "label": "Sweden",
+    "rows": [
+     {
+      "candidates": [
+       "Sweden independent schools"
+      ],
+      "label": "Sweden independent schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "UK",
+    "label": "UK",
+    "rows": [
+     {
+      "candidates": [
+       "Academies (UK)"
+      ],
+      "label": "Academies (UK)",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "US",
+    "label": "US",
+    "rows": [
+     {
+      "candidates": [
+       "Arizona charter schools"
+      ],
+      "label": "Arizona charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Boston KIPP"
+      ],
+      "label": "Boston KIPP",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Boston UP Academy"
+      ],
+      "label": "Boston UP Academy",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Boston charter school"
+      ],
+      "label": "Boston charter school",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Charlotte Children's Scholarship Fund"
+      ],
+      "label": "Charlotte Children's Scholarship Fund",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "DC Opportunity Scholarship"
+      ],
+      "label": "DC Opportunity Scholarship",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "DC charter schools"
+      ],
+      "label": "DC charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Dayton PACE"
+      ],
+      "label": "Dayton PACE",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Indiana charter schools"
+      ],
+      "label": "Indiana charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Indianapolis charter schools"
+      ],
+      "label": "Indianapolis charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Los Angeles charter schools"
+      ],
+      "label": "Los Angeles charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Louisiana Scholarship"
+      ],
+      "label": "Louisiana Scholarship",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Massachusetts charter schools"
+      ],
+      "label": "Massachusetts charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Milwaukee Parental Choice Program"
+      ],
+      "label": "Milwaukee Parental Choice Program",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Milwaukee charter schools"
+      ],
+      "label": "Milwaukee charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "NY School Choice Scholarship"
+      ],
+      "label": "NY School Choice Scholarship",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "NYC Promise Academy"
+      ],
+      "label": "NYC Promise Academy",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "New Orleans RSD"
+      ],
+      "label": "New Orleans RSD",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "North Carolina charter schools"
+      ],
+      "label": "North Carolina charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Ohio online charter schools"
+      ],
+      "label": "Ohio online charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Texas charter schools"
+      ],
+      "label": "Texas charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Toledo Scholarship Fund",
+       "Toledo Children's Scholarship Fund"
+      ],
+      "label": "Toledo Scholarship Fund",
+      "label_from_match": true,
+      "omit_if_missing": true
+     },
+     {
+      "candidates": [
+       "Utah charter schools"
+      ],
+      "label": "Utah charter schools",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   },
+   {
+    "group": "Uruguay",
+    "label": "Uruguay",
+    "rows": [
+     {
+      "candidates": [
+       "Liceo Jubilar"
+      ],
+      "label": "Liceo Jubilar",
+      "label_from_match": false,
+      "omit_if_missing": true
+     }
+    ]
+   }
+  ]
+ }
+]
