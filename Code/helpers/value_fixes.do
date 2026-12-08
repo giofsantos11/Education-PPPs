@@ -17,6 +17,21 @@
 *******************************************************************************/
 
 confirm variable __row
+* The replace commands below find rows by position. The asserts stop the run
+* if a position is missing or holds another row.
+assert _N >= 210
+assert PaperID == 51 & Programname == "Boston UP Academy" & ///
+    trim(Typeofsubjectcombinedspecif) == "Language" & Yearlevel == "Primary" if __row == 200
+assert PaperID == 51 & Programname == "Boston UP Academy" & ///
+    trim(Typeofsubjectcombinedspecif) == "Math" & Yearlevel == "Primary" if __row == 201
+assert PaperID == 52 & Programname == "Ohio online charter schools" & ///
+    trim(Typeofsubjectcombinedspecif) == "Language" & Yearlevel == "Secondary" if __row == 206
+assert PaperID == 52 & Programname == "Ohio online charter schools" & ///
+    trim(Typeofsubjectcombinedspecif) == "Language" & Yearlevel == "Primary" if __row == 207
+assert PaperID == 52 & Programname == "Ohio online charter schools" & ///
+    trim(Typeofsubjectcombinedspecif) == "Math" & Yearlevel == "Secondary" if __row == 208
+assert PaperID == 52 & Programname == "Ohio online charter schools" & ///
+    trim(Typeofsubjectcombinedspecif) == "Math" & Yearlevel == "Primary" if __row == 209
 replace Programname = "Dayton PACE" if PaperID == 12 & Programname == "Milwaukee Parental Choice Program"
 replace EffectsizeinSD = 0.118 if __row == 200 & PaperID == 51
 replace SEstd          = 0.051 if __row == 200 & PaperID == 51

@@ -52,8 +52,8 @@ program define bw_headline
             foreach g in "All countries" "US only" "Other high inc." "Low & middle inc." {
                 if "`g'" == "All countries" local gc "1"
                 else local gc `"__grp=="`g'""'
-                capture bw_pool eff_size std_error if `sc' & `tc' & `gc', null(${bw_null})
-                if _rc continue
+                bw_cpool eff_size std_error if `sc' & `tc' & `gc', null(${bw_null})
+                if r(empty) continue
                 file write `fh' `""`metric'","`subj'","`t'","`g'",`r(theta)',`r(se)',`r(p)',`r(N)',`r(npapers)',`r(tau2)'"' _n
             }
         }

@@ -6,9 +6,10 @@
 * pools the estimates by one grouping (country group, country, program,
 * design components, methodology and publication status, sample type), for
 * all subjects together (Subject "Other") and for each subject. Each cell is
-* pooled with bw_pool (helpers/pool.do). The p-values test theta = ${bw_null}:
-* 0 for effect sizes and 1 for the RCE. Columns: Group, Subgroup, Subject,
-* Theta, SE, pvalue, N (estimates) and Distinct PaperID (papers).
+* pooled with bw_cpool (helpers/pool.do). An empty cell gets no row, and any
+* other error stops the run. The p-values test theta = ${bw_null}: 0 for effect
+* sizes and 1 for the RCE. Columns: Group, Subgroup, Subject, Theta, SE,
+* pvalue, N (estimates) and Distinct PaperID (papers).
 *******************************************************************************/
 
 capture program drop tg_write_standard_sheet
@@ -50,8 +51,8 @@ program define tg_write_standard_sheet
 
         foreach subgroup of local subgroups {
             * Pooled result over all subjects/outcomes within this subgroup.
-            capture bw_pool eff_size std_error if `group'=="`subgroup'", null(${bw_null})
-            if !_rc {
+            bw_cpool eff_size std_error if `group'=="`subgroup'", null(${bw_null})
+            if !r(empty) {
                 local theta = r(theta)
                 local se    = r(se_disp)
                 local N     = r(N)
@@ -70,10 +71,10 @@ program define tg_write_standard_sheet
             * Subject-specific rows exclude Other because the pooled row above
             * already represents the all-subject estimate.
             foreach subject of local subjects {
-                capture bw_pool eff_size std_error if `group'=="`subgroup'" ///
+                bw_cpool eff_size std_error if `group'=="`subgroup'" ///
                     & Typeofsubjectcombinedspecif=="`subject'" ///
                     & Typeofsubjectcombinedspecif!="Other", null(${bw_null})
-                if _rc continue
+                if r(empty) continue
 
                 local theta = r(theta)
                 local se    = r(se_disp)
@@ -124,8 +125,8 @@ program define tg_write_program_sheet
 
         foreach p of local programs {
             * Pooled result over all subjects for this country-program pair.
-            capture bw_pool eff_size std_error if Country1=="`c'" & Programname=="`p'", null(${bw_null})
-            if !_rc {
+            bw_cpool eff_size std_error if Country1=="`c'" & Programname=="`p'", null(${bw_null})
+            if !r(empty) {
                 local theta = r(theta)
                 local se    = r(se_disp)
                 local N     = r(N)
@@ -141,10 +142,10 @@ program define tg_write_program_sheet
             }
 
             foreach subject of local subjects {
-                capture bw_pool eff_size std_error if Country1=="`c'" & Programname=="`p'" ///
+                bw_cpool eff_size std_error if Country1=="`c'" & Programname=="`p'" ///
                     & Typeofsubjectcombinedspecif=="`subject'" ///
                     & Typeofsubjectcombinedspecif!="Other", null(${bw_null})
-                if _rc continue
+                if r(empty) continue
 
                 local theta = r(theta)
                 local se    = r(se_disp)
@@ -184,12 +185,15 @@ tg_write_program_sheet, sheetname("Program Name")
 *-------------------------------------------------------------------------------
 * Design components
 *-------------------------------------------------------------------------------
+* The sheet pools by PPP type and year level (Table 4). Program age is not a
+* grouping here: it is numeric, so the string condition of
+* tg_write_standard_sheet does not apply to it, and no table uses it.
 capture confirm variable PPPtype
 if _rc {
-    local design_groups "Yearlevel Programage"
+    local design_groups "Yearlevel"
 }
 else {
-    local design_groups "PPPtype Yearlevel Programage"
+    local design_groups "PPPtype Yearlevel"
 }
 tg_write_standard_sheet, sheetname("Design Components") groups("`design_groups'")
 

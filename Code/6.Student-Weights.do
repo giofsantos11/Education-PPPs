@@ -14,6 +14,11 @@
 *           (Temp/private_share.csv; the shares come from 2.Private-Share.py).
 * The effective number of programs is the inverse of the sum of squared
 * program weight shares.
+* The file also writes two inputs for the text of the paper:
+* - Temp/program_weights.csv: the share of each program in weights (a) and
+*   (b), in the voucher cell and in the cell of all programs (Section 6.5).
+* - Temp/private_share_counts.csv: the main RCE estimates and papers in each
+*   country, with the group of the private share.
 *******************************************************************************/
 
 do "Setup.do"
@@ -29,12 +34,12 @@ import delimited using "${data}/program_units.csv", varnames(1) clear ///
 rename paperid PaperID
 rename programname Programname
 keep PaperID Programname program_paper_id program_unit n_for_weighting
-* Paper 12 has the label Dayton PACE (bw_value_fixes.do)
+* Paper 12 has the label Dayton PACE (helpers/value_fixes.do)
 replace Programname = "Dayton PACE" if PaperID == 12
 tempfile units
 save `units'
-* Papers 108 and 110 get costs in bw_costs.do (imputed government costs); their
-* program size comes from Data_external/imputed_costs/imputed_program_info.csv.
+* Papers 108 and 110 get imputed government costs in helpers/costs.do. Their
+* program size comes from Data/imputed_program_info.csv.
 import delimited using "${data}/imputed_program_info.csv", varnames(1) clear ///
     encoding("utf-8") stringcols(2 3 4 6 7)
 rename paperid PaperID
@@ -43,8 +48,9 @@ keep PaperID Programname program_paper_id program_unit n_for_weighting
 append using `units'
 save `units', replace
 
+* Columns 2 to 4 are Programname, countrycode and program_paper_id.
 import delimited using "${temp}/private_share_by_estimate.csv", varnames(1) clear ///
-    encoding("utf-8") stringcols(2 3 5)
+    encoding("utf-8") stringcols(2 3 4)
 rename paperid PaperID
 rename programname Programname
 keep PaperID Programname share_2019 group_2019
@@ -84,7 +90,7 @@ assert !missing(n_for_weighting, group_2019)
 
 encode program_unit, gen(prog)
 
-* Size groups and cut-offs of size_weighted_relcost.do
+* Size groups: below 1,000, 1,000 to 9,999 and 10,000 or more students
 gen byte sizegrp = cond(n_for_weighting < 1000, 1, cond(n_for_weighting < 10000, 2, 3))
 label define sg 1 "<1,000" 2 "1,000-9,999" 3 "10,000+"
 label values sizegrp sg
@@ -217,7 +223,7 @@ end
 *-------------------------------------------------------------------------------
 local subjects `""All subjects" "Language" "Math""'
 
-* Table 11: PPP type and full sample, (a) and (b)
+* Table 12: PPP type and full sample, (a) and (b)
 foreach g in Voucher Charter All {
     foreach s of local subjects {
         use `base', clear
@@ -227,7 +233,7 @@ foreach g in Voucher Charter All {
     }
 }
 
-* Table 12: size group x PPP type, (b) and (a)
+* Table 13: size group x PPP type, (b) and (a)
 forvalues k = 1/3 {
     local kl : label sg `k'
     foreach g in Voucher Charter All {
@@ -241,7 +247,7 @@ forvalues k = 1/3 {
     }
 }
 
-* Appendix D: share group (2019 rule) x PPP type, (a), plus all groups together
+* Table 6: share group (2019 rule) x PPP type, (a), plus all groups together
 forvalues k = 1/3 {
     local kl = cond(`k' == 1, "Below 10%", cond(`k' == 2, "10% to 30%", "Above 30%"))
     foreach g in All Voucher Charter {
@@ -267,7 +273,7 @@ postclose H
 * Export
 *-------------------------------------------------------------------------------
 use `res', clear
-* Cells with fewer than 4 estimates are unreliable (flag of private_share_relcost.do)
+* Flag the cells with fewer than 4 estimates
 gen byte small_cell = nest < 4
 
 preserve
@@ -296,5 +302,55 @@ list grp subgrp scheme theta se p nest npap nprog neff if subject == "All subjec
     noobs sepby(grp subgrp) abbreviate(12)
 list grp subgrp theta se p nest npap nprog ncty small_cell if subject == "All subjects" & table == "D", ///
     noobs abbreviate(12)
+
+*-------------------------------------------------------------------------------
+* Weight shares by program (text of Section 6.5)
+*-------------------------------------------------------------------------------
+* The two blocks below run after all cells. Their sorts then cannot change
+* the order of tied rows in the cells above.
+* For the voucher cell and the cell of all programs (all subjects), the share
+* of each program in weight (a) and in weight (b). tau^2 is the REML estimate
+* of the cell, as in bwcell below.
+tempfile pw
+local first = 1
+foreach g in Voucher All {
+    use `base', clear
+    if "`g'" != "All" keep if PPPtype == "`g'"
+    quietly bw_pool relcost relcost_se, null(1)
+    local tau2 = r(tau2)
+    bysort PaperID Programname: gen double k_pp = _N
+    gen double w_a = 1 / (relcost_se^2 + `tau2') / k_pp
+    gen double w_b = w_a * n_for_weighting
+    bysort program_unit (n_for_weighting): assert n_for_weighting[1] == n_for_weighting[_N]
+    gen long n_estimates = 1
+    collapse (sum) w_a w_b n_estimates (first) PPPtype n_for_weighting, by(program_unit)
+    quietly summarize w_a
+    gen double share_baseline = w_a / r(sum)
+    quietly summarize w_b
+    gen double share_students = w_b / r(sum)
+    gen str10 cell = "`g'"
+    gen double tau2 = `tau2'
+    if `first' == 0 append using `pw'
+    save `pw', replace
+    local first = 0
+}
+use `pw', clear
+keep cell program_unit PPPtype n_for_weighting n_estimates share_baseline share_students tau2
+order cell program_unit PPPtype n_for_weighting n_estimates share_baseline share_students tau2
+gsort cell -share_students
+export delimited using "${temp}/program_weights.csv", replace
+list cell program_unit n_for_weighting share_baseline share_students, noobs abbreviate(14) clean
+
+*-------------------------------------------------------------------------------
+* Main RCE estimates and papers by country
+*-------------------------------------------------------------------------------
+use `base', clear
+egen byte paper_tag = tag(countrycode PaperID)
+gen long n_estimates = 1
+bysort countrycode (group_2019): assert group_2019[1] == group_2019[_N]
+collapse (sum) n_estimates n_papers = paper_tag (first) group_2019, by(countrycode)
+export delimited using "${temp}/private_share_counts.csv", replace
+quietly summarize n_estimates
+display as text "Main RCE estimates by country: " r(sum) " estimates in " _N " countries"
 
 display as text "Done"

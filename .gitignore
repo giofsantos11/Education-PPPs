@@ -1,6 +1,7 @@
 # Outputs of a run
 Temp/
 Tables/
+Figures/
 logs/
 *.log
 

@@ -1,0 +1,191 @@
+{
+ "source": "Numbers that the text of the paper cites and that no table prints. The text comes from '6_Private Delivery October 2026_revised 2 (clean).docx' (revised 2, 2026-10-20). 'paper' quotes the sentence. 7.Write-Tables.py writes the values of the package to Temp/text_numbers.json and Tables/Text_Numbers.xlsx. Rules: 'round' rounds the value to 'decimals' places (a negative number rounds to tens, hundreds or thousands) and compares the text with 'expected'. 'text' compares the text. 'range' passes a value from 'min' up to, but not including, 'max'. 'above' passes a value above 'min'. The paper uses short names for some programs: SEF is 'Sindh Education Foundation (SEF)', the Louisiana Scholarship Program is 'Louisiana Scholarship', and Chile's universal voucher program is 'Chile universal vouchers'.",
+ "items": [
+  {
+   "id": "S1",
+   "where": "Data and Methodology, Methodology",
+   "paper": "Of the 68 papers, 25 report an ITT estimate",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "68"
+  },
+  {
+   "id": "S2",
+   "where": "Data and Methodology, Methodology",
+   "paper": "Of the 68 papers, 25 report an ITT estimate",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "25"
+  },
+  {
+   "id": "S3",
+   "where": "Data and Methodology, Methodology",
+   "paper": "Of the other 43 papers",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "43"
+  },
+  {
+   "id": "S4",
+   "where": "Data and Methodology, Methodology",
+   "paper": "The main sample has 119 effect-size estimates from 68 papers",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "119"
+  },
+  {
+   "id": "S5",
+   "where": "Data and Methodology, Methodology",
+   "paper": "The main sample has 119 effect-size estimates from 68 papers",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "68"
+  },
+  {
+   "id": "S6",
+   "where": "Data and Methodology, Methodology",
+   "paper": "and 66 RCE estimates from 35 papers",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "66"
+  },
+  {
+   "id": "S7",
+   "where": "Data and Methodology, Methodology",
+   "paper": "and 66 RCE estimates from 35 papers",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "35"
+  },
+  {
+   "id": "S8",
+   "where": "Abstract",
+   "paper": "68 rigorous evaluations across 17 countries",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "17"
+  },
+  {
+   "id": "L1",
+   "where": "Robustness, Net Assessment",
+   "paper": "The pooled estimate of 1.76 has a 95 percent confidence interval of [1.39, 2.14]",
+   "rule": "round",
+   "decimals": 2,
+   "expected": "1.76"
+  },
+  {
+   "id": "L2",
+   "where": "Robustness, Net Assessment",
+   "paper": "The pooled estimate of 1.76 has a 95 percent confidence interval of [1.39, 2.14]",
+   "rule": "round",
+   "decimals": 2,
+   "expected": "1.39"
+  },
+  {
+   "id": "L3",
+   "where": "Robustness, Net Assessment",
+   "paper": "The pooled estimate of 1.76 has a 95 percent confidence interval of [1.39, 2.14]",
+   "rule": "round",
+   "decimals": 2,
+   "expected": "2.14"
+  },
+  {
+   "id": "L4",
+   "where": "Robustness, Influence of Individual Programs",
+   "paper": "range from about 1.7 without SEF",
+   "rule": "round",
+   "decimals": 1,
+   "expected": "1.7"
+  },
+  {
+   "id": "L5",
+   "where": "Robustness, Influence of Individual Programs",
+   "paper": "range from about 1.7 without SEF",
+   "rule": "text",
+   "expected": "Sindh Education Foundation (SEF)"
+  },
+  {
+   "id": "L6",
+   "where": "Robustness, Influence of Individual Programs",
+   "paper": "to about 1.9 without the Louisiana Scholarship Program",
+   "rule": "round",
+   "decimals": 1,
+   "expected": "1.9"
+  },
+  {
+   "id": "L7",
+   "where": "Robustness, Influence of Individual Programs",
+   "paper": "to about 1.9 without the Louisiana Scholarship Program",
+   "rule": "text",
+   "expected": "Louisiana Scholarship"
+  },
+  {
+   "id": "L8",
+   "where": "Robustness, Influence of Individual Programs",
+   "paper": "every leave-one-out 95 percent confidence interval excludes one",
+   "rule": "text",
+   "expected": "yes"
+  },
+  {
+   "id": "L9",
+   "where": "Robustness, Influence of Individual Programs",
+   "paper": "No single program's exclusion moves the pooled estimate outside the full-sample confidence interval",
+   "rule": "text",
+   "expected": "yes"
+  },
+  {
+   "id": "W1",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "the Louisiana Scholarship Program ... counts almost three times as much as Chile’s universal voucher program",
+   "rule": "range",
+   "min": 2.5,
+   "max": 3.0,
+   "rule_note": "The paper gives no number. The package reads 'almost three times' as at least 2.5 and below 3. The limit 2.5 is a choice of the package."
+  },
+  {
+   "id": "W2",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "holds most of the student weight among vouchers",
+   "rule": "above",
+   "min": 0.5,
+   "rule_note": "'Most' means more than half."
+  },
+  {
+   "id": "W3",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "and the largest share among all programs",
+   "rule": "text",
+   "expected": "Chile universal vouchers"
+  },
+  {
+   "id": "W4",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "Student populations range from 210 at Liceo Jubilar",
+   "rule": "round",
+   "decimals": 0,
+   "expected": "210"
+  },
+  {
+   "id": "W5",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "Student populations range from 210 at Liceo Jubilar",
+   "rule": "text",
+   "expected": "Liceo Jubilar"
+  },
+  {
+   "id": "W6",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "to about 669,000 primary students in the private voucher schools of Chile’s universal voucher program",
+   "rule": "round",
+   "decimals": -3,
+   "expected": "669,000"
+  },
+  {
+   "id": "W7",
+   "where": "Robustness, Weighting by Program Size",
+   "paper": "to about 669,000 primary students in the private voucher schools of Chile’s universal voucher program",
+   "rule": "text",
+   "expected": "Chile universal vouchers"
+  }
+ ]
+}

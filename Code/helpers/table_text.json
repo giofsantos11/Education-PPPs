@@ -49,7 +49,7 @@
  },
  "Appendix A": {
   "caption": "APPENDIX A: Effect Sizes on Test Scores by Country and Program",
-  "note": "Note: First line: estimate with significance stars; second line: standard error in parentheses; third line: Ne (number of estimates) and Np (number of distinct papers). Significance: *p < 0.10, **p < 0.05, ***p < 0.01."
+  "note": "Note: First line: estimate with significance stars; second line: standard error in parentheses; third line: Ne (number of estimates) and Np (number of distinct papers). Estimates are the main estimates: one per paper and subject, the intention-to-treat estimate when the paper reports one. Each estimate has the random-effects weight divided by the number of estimates that its paper contributes to the cell, so each paper counts once. Standard errors are clustered by paper, and p-values use a t distribution with the number of papers minus one degrees of freedom. A cell with one paper shows the standard error that treats its estimates as independent, with a normal p-value. Stars test whether the effect size is zero. Significance: *p < 0.10, **p < 0.05, ***p < 0.01."
  },
  "Appendix B": {
   "caption": "APPENDIX B: Relative Cost-Effectiveness by Country and Program",

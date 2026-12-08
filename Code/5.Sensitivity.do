@@ -10,8 +10,11 @@
 *           change.
 * Groups: full sample, LMIC, US and other high-income countries. n_programs is
 * the number of distinct program names in the cell. Output:
-* Temp/sensitivity_delta.csv and Temp/sensitivity_overhead.csv. A final check
-* makes sure that delta = 0.25 and L = 0 give the main RCE.
+* Temp/sensitivity_delta.csv and Temp/sensitivity_overhead.csv. A check makes
+* sure that delta = 0.25 and L = 0 give the main RCE.
+* Leave one program out: the pooled RCE of the main sample without one
+* program at a time (the text of Section 7 and Figure 4). Output:
+* Temp/leave_one_out.csv.
 *******************************************************************************/
 
 do "Setup.do"
@@ -72,8 +75,8 @@ program define bw_sens_cell, rclass
     local s  = .
     local np = .
     local df = .
-    capture bw_pool eff_size_relcost std_error_relcost if `cond'
-    if !_rc {
+    bw_cpool eff_size_relcost std_error_relcost if `cond'
+    if !r(empty) {
         local th = r(theta)
         local s  = r(se)
         local np = r(npapers)
@@ -97,7 +100,7 @@ program define bw_sens_cell, rclass
 end
 
 *-------------------------------------------------------------------------------
-* Table 9: sensitivity to delta
+* Table 10: sensitivity to delta
 *-------------------------------------------------------------------------------
 tempname fh
 file open `fh' using "${temp}/sensitivity_delta.csv", write replace
@@ -121,7 +124,7 @@ file close `fh'
 di as result "CSV saved: ${temp}/sensitivity_delta.csv"
 
 *-------------------------------------------------------------------------------
-* Table 10: sensitivity to the PPP overhead load (delta = 0.25)
+* Table 11: sensitivity to the PPP overhead load (delta = 0.25)
 *-------------------------------------------------------------------------------
 file open `fh' using "${temp}/sensitivity_overhead.csv", write replace
 file write `fh' "overhead,sample,theta,se,lci_95,uci_95,n_estimates,n_programs" _n
@@ -172,4 +175,40 @@ foreach cond of local refgroups {
     assert reldif(`r_se', `d_se`i'') < 1e-8 & reldif(`r_se', `o_se`i'') < 1e-8
 }
 di as result "Check passed: delta = 0.25 and load = 0 equal bw_pool on relcost."
+
+*-------------------------------------------------------------------------------
+* Leave one program out
+*-------------------------------------------------------------------------------
+* The sample is the main RCE sample of the check above. The first row
+* ("(none)") pools the full sample. Each other row drops the estimates of one
+* program (Programname) and pools the rest with bw_pool. The 95% CI uses the
+* SE clustered by paper and a t distribution with (papers - 1) degrees of
+* freedom, as in Table 9. Figure 4 shows these rows; the package writes no
+* chart.
+tempfile rce_main loo
+save `rce_main'
+quietly levelsof Programname, local(progs)
+
+tempname L
+postfile `L' str80 dropped double(theta se df lci_95 uci_95) long(n_estimates n_papers) ///
+    using `loo', replace
+quietly bw_pool relcost relcost_se, null(1)
+local t = invttail(r(df), 0.025)
+post `L' ("(none)") (r(theta)) (r(se)) (r(df)) (r(theta) - `t' * r(se)) ///
+    (r(theta) + `t' * r(se)) (r(N)) (r(npapers))
+foreach pg of local progs {
+    use `rce_main', clear
+    drop if Programname == `"`pg'"'
+    quietly bw_pool relcost relcost_se, null(1)
+    local t = invttail(r(df), 0.025)
+    post `L' (`"`pg'"') (r(theta)) (r(se)) (r(df)) (r(theta) - `t' * r(se)) ///
+        (r(theta) + `t' * r(se)) (r(N)) (r(npapers))
+}
+postclose `L'
+
+use `loo', clear
+format theta se lci_95 uci_95 %12.6f
+list, noobs abbreviate(12) clean
+export delimited using "${temp}/leave_one_out.csv", replace
+di as result "CSV saved: ${temp}/leave_one_out.csv"
 di as result "Done"

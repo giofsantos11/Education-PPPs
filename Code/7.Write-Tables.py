@@ -11,6 +11,11 @@ in helpers/table_specs.json. Tables 6 and 9 to 13 and Appendix D are built
 from the CSV files of steps 2 and 4 to 6. Captions and notes are in
 helpers/table_text.json.
 
+The script also writes Tables/Text_Numbers.xlsx and Temp/text_numbers.json:
+the numbers that the text of the paper cites and that no table prints (the
+sample counts, the leave-one-program-out range and the weight shares of
+programs). 8.Check-Tables.py compares them with the paper.
+
 Rules for the cells:
 - Stars: *** p < 0.01, ** p < 0.05, * p < 0.10. The p-values of the RCE test
   theta = 1 (parity with public provision); those of effect sizes test 0.
@@ -227,6 +232,93 @@ def appendix_d():
 
 
 # ---------------------------------------------------------------------------
+# Numbers in the text
+# ---------------------------------------------------------------------------
+
+# Program names as the package writes them. The paper says "SEF", "the
+# Louisiana Scholarship Program" and "Chile's universal voucher program".
+LOUISIANA = "Louisiana Scholarship"
+CHILE = "Chile universal vouchers"
+
+
+def text_numbers():
+    """The numbers that the text cites, as a list of (id, quantity, value).
+
+    A value is a number at full precision or a text. 8.Check-Tables.py applies
+    the precision of the paper (helpers/paper_text_values.json).
+    """
+    out = []
+
+    def add(key, quantity, value):
+        out.append({"id": key, "quantity": quantity, "value": value})
+
+    # Sample of main estimates (Section 4 of the paper)
+    m = read_csv("main_selection.csv")
+    m = m[m["Sampletype"] == "All"]
+    itt = m.groupby("PaperID")["estimand_kept"].agg(lambda x: (x == "ITT").any())
+    add("S1", "Papers with a main estimate (sample type All)", int(len(itt)))
+    add("S2", "Papers whose main estimates are ITT estimates", int(itt.sum()))
+    add("S3", "Papers whose main estimates are effects of attending", int((~itt).sum()))
+    h = read_csv("headline.csv")
+    full = (h["subject"] == "All subjects") & (h["ppp_type"] == "All PPPs") & (h["country_group"] == "All countries")
+    es, rce = h[full & (h["metric"] == "ES")].iloc[0], h[full & (h["metric"] == "RCE")].iloc[0]
+    add("S4", "Main effect-size estimates (Table 2, all PPPs, all countries)", int(es.n_estimates))
+    add("S5", "Papers of the main effect-size estimates", int(es.n_papers))
+    add("S6", "Main RCE estimates (Table 3, all PPPs, all countries)", int(rce.n_estimates))
+    add("S7", "Papers of the main RCE estimates", int(rce.n_papers))
+    add("S8", "Countries of the main estimates (sample type All)", int(m["countrycode"].nunique()))
+
+    # Leave one program out (Temp/leave_one_out.csv, 5.Sensitivity.do)
+    lo = read_csv("leave_one_out.csv")
+    base, drop = lo[lo["dropped"] == "(none)"].iloc[0], lo[lo["dropped"] != "(none)"]
+    low, high = drop.loc[drop["theta"].idxmin()], drop.loc[drop["theta"].idxmax()]
+    add("L1", "Pooled RCE, full sample", float(base.theta))
+    add("L2", "Lower bound of its 95% CI", float(base.lci_95))
+    add("L3", "Upper bound of its 95% CI", float(base.uci_95))
+    add("L4", "Lowest leave-one-out estimate", float(low.theta))
+    add("L5", "Program dropped for the lowest estimate", str(low.dropped))
+    add("L6", "Highest leave-one-out estimate", float(high.theta))
+    add("L7", "Program dropped for the highest estimate", str(high.dropped))
+    add("L8", "Every leave-one-out 95% CI is above 1", "yes" if (drop["lci_95"] > 1).all() else "no")
+    inside = drop["theta"].between(base.lci_95, base.uci_95).all()
+    add("L9", "Every leave-one-out estimate is inside the full-sample 95% CI", "yes" if inside else "no")
+
+    # Weight shares of programs (Temp/program_weights.csv, 6.Student-Weights.do)
+    w = read_csv("program_weights.csv")
+    v, a = w[w["cell"] == "Voucher"].set_index("program_unit"), w[w["cell"] == "All"]
+    add("W1", f"Vouchers, baseline weight: share of {LOUISIANA} / share of {CHILE}",
+        float(v.loc[LOUISIANA, "share_baseline"] / v.loc[CHILE, "share_baseline"]))
+    add("W2", f"Vouchers, student weight: share of {CHILE}", float(v.loc[CHILE, "share_students"]))
+    add("W3", "All programs, student weight: program with the largest share",
+        str(a.loc[a["share_students"].idxmax(), "program_unit"]))
+    small, large = a.loc[a["n_for_weighting"].idxmin()], a.loc[a["n_for_weighting"].idxmax()]
+    add("W4", "Smallest student population (RCE sample)", int(small.n_for_weighting))
+    add("W5", "Program with the smallest student population", str(small.program_unit))
+    add("W6", "Largest student population (RCE sample)", int(large.n_for_weighting))
+    add("W7", "Program with the largest student population", str(large.program_unit))
+    return out
+
+
+def write_text_numbers(items, path):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "TextNumbers"
+    ws.append(["Numbers in the text of the paper that no table prints"])
+    ws.cell(1, 1).font = Font(bold=True)
+    ws.append(["ID", "Quantity", "Value"])
+    for j in range(1, 4):
+        ws.cell(2, j).font = Font(bold=True)
+    for it in items:
+        v = it["value"]
+        ws.append([it["id"], it["quantity"], round(v, 6) if isinstance(v, float) else v])
+    ws.append(["Note: 8.Check-Tables.py compares each value with the text of the paper "
+               "(helpers/paper_text_values.json)."])
+    for col, width in zip("ABC", (6, 70, 34)):
+        ws.column_dimensions[col].width = width
+    wb.save(path)
+
+
+# ---------------------------------------------------------------------------
 # Excel output
 # ---------------------------------------------------------------------------
 
@@ -285,3 +377,7 @@ if __name__ == "__main__":
         print(f"{key:11s} -> Tables/{file_name(key)} ({len(tables[key]) - 1} rows)")
     (TEMP_DIR / "tables.json").write_text(json.dumps({k: tables[k] for k in order}, ensure_ascii=False, indent=1),
                                           encoding="utf-8")
+    numbers = text_numbers()
+    write_text_numbers(numbers, TABLE_DIR / "Text_Numbers.xlsx")
+    (TEMP_DIR / "text_numbers.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Text numbers -> Tables/Text_Numbers.xlsx ({len(numbers)} numbers)")

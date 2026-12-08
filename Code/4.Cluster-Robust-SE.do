@@ -30,14 +30,14 @@ keep if !missing(eff_size) & !missing(std_error)
 * Keep the main sample rows, as in the paper's headline tables
 keep if inlist(Sampletype, "All", "Male", "Female")
 
-* Country groups as in cluster_robust_se.do
+* Country groups: LMIC, US and other high-income countries
 gen sample_group = "LMIC" if IncomeClassification == "Developing"
 replace sample_group = "US"        if Country1 == "US"
 replace sample_group = "Other HIC" if missing(sample_group) & ///
                                       IncomeClassification == "Developed"
 gen ppp_group = PPPtype
 
-* Grouping variables for the leave-one-out runs, as in lopo_relcost.do
+* Trimmed names of the program, the country and the PPP type
 gen str program_clean = strtrim(Programname)
 gen str country_clean = strtrim(Country1)
 gen str ppptype_clean = strtrim(PPPtype)
@@ -55,8 +55,8 @@ save `rce', replace
 * degrees of freedom, the same rule as the p-values (lead author, 2026-10-16).
 capture program drop bw_both
 program define bw_both, rclass
-    capture bw_pool eff_size std_error
-    if _rc {
+    bw_cpool eff_size std_error
+    if r(empty) {
         foreach s in theta se_b se_c lci uci nn_e nn_p {
             return scalar `s' = .
         }

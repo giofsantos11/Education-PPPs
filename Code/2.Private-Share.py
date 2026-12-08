@@ -13,8 +13,14 @@ earlier year wins a tie). Groups: below 10 percent, 10 to 30 percent, above
 the share during each study's evaluation years (Data/program_eval_years.csv).
 
 Output (Temp/):
-    private_share_by_estimate.csv   one row per PaperID x Programname
+    private_share_by_estimate.csv   one row per PaperID x Programname with an
+                                    RCE in the database
     private_share_by_country.csv    one row per country (17)
+
+The files hold shares and groups only. The rows of the database come before
+the main selection of 3.Pooled-Estimates.do, so the file does not count
+estimates. 6.Student-Weights.do counts the main RCE estimates and papers by
+country (Temp/private_share_counts.csv).
 """
 import os
 
@@ -82,7 +88,7 @@ def main():
     units["PaperID"] = units["PaperID"].astype(rce["PaperID"].dtype)
     ext = pd.read_csv(EVAL_YEARS, dtype={"program_paper_id": str})
 
-    keys = (rce.groupby(["PaperID", "Programname", "countrycode"]).size().rename("n_est").reset_index()
+    keys = (rce[["PaperID", "Programname", "countrycode"]].dropna().drop_duplicates()
             .merge(units[["PaperID", "Programname", "program_paper_id"]], on=["PaperID", "Programname"],
                    how="left", validate="1:1")
             .merge(ext, on="program_paper_id", how="left", validate="m:1"))
@@ -99,8 +105,6 @@ def main():
         rows.append(dict(countrycode=c.countrycode, country=c.country, share_2019=v19, year_2019=y19,
                          share_latest=float(s[ylast]), year_latest=ylast,
                          first_year=int(min(s.index)), n_years=len(s),
-                         n_rce_estimates=int((rce.countrycode == c.countrycode).sum()),
-                         n_rce_papers=int(rce.loc[rce.countrycode == c.countrycode, "PaperID"].nunique()),
                          series_note=BREAKS.get(c.countrycode, "")))
     cty = pd.DataFrame(rows)
     cty["group_2019"] = cty.share_2019.map(group)
@@ -132,15 +136,10 @@ def main():
     out.to_csv(TEMP_DIR / "private_share_by_estimate.csv", index=False, float_format="%.4f")
     cty.to_csv(TEMP_DIR / "private_share_by_country.csv", index=False, float_format="%.4f")
 
-    print(f"{len(out)} estimate keys ({int(out.n_est.sum())} estimates), {len(cty)} countries")
-    for r in ["2019", "latest", "eval"]:
-        tab = out.groupby(f"group_{r}").agg(n_est=("n_est", "sum"), papers=("PaperID", "nunique"),
-                                             countries=("countrycode", lambda x: ", ".join(sorted(set(x)))))
-        print(f"\nRule {r}:")
-        print(tab.to_string())
+    print(f"{len(out)} keys (PaperID x Programname with an RCE in the database), {len(cty)} countries")
     print()
     print(cty[["country", "countrycode", "share_2019", "year_2019", "share_latest", "year_latest",
-               "group_2019", "group_latest", "n_rce_estimates", "eval_share_min", "eval_share_max"]]
+               "group_2019", "group_latest", "eval_share_min", "eval_share_max"]]
           .round(1).to_string(index=False))
 
 
