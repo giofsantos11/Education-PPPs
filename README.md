@@ -128,7 +128,7 @@ Start the script from a terminal. On Windows, a double click on the file also st
 
 ### What the Master Script Does
 1. The script first does the preflight checks. It checks the Python version, the four Python packages, the input files and the code files. It finds Stata and runs a one-line test in a temporary folder. If one check fails, the script stops before the first step and prints one message.
-2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Tables/Table02.xlsx` and `Temp/headline.csv`, and the logs of the steps. Your own files in `Temp/`, `Tables/`, `Figures/` and `logs/` stay. Thus every output comes from the current run.
+2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Output/Tables/Table02.xlsx` and `Temp/headline.csv`, and the logs of the steps. Your own files in `Temp/`, `Output/Tables/`, `Output/Figures/` and `logs/` stay. Thus every output comes from the current run.
 3. The script runs the nine steps of Section 6 in order and prints the time of each step. It moves each Stata log to `logs/` and keeps the output of each Python step in `logs/`. It stops at the first error. A pooled cell with no estimates is not an error: the table shows "-" for it.
 4. At the end, the script prints a summary. The summary gives the time of each step and the folders of the tables and the figure. It also gives the result of the check.
 
@@ -137,9 +137,9 @@ You can run the script again at any time, and it gives the same outputs.
 ### The Check Step
 The last step, `9.Check-Tables.py`, does four checks:
 1. **Table cells.** It compares the tables of the run (`Temp/tables.json`) with the values that the paper prints (`Code/helpers/paper_values.json`). It compares the full text of each cell. Thus it finds a change in an estimate, a star, a standard error or a count.
-2. **Workbooks.** It reads each workbook in `Tables/`. It compares the caption, the cells and the note of the workbook with the paper.
-3. **Numbers in the text.** It compares 24 numbers that the text cites but no table prints (`Tables/Text_Numbers.xlsx`) with the text of the paper (`Code/helpers/paper_text_values.json`). Examples are the sample counts, the range of the leave-one-program-out estimates and the weight shares of programs. Each number has a rule. For example, "about 1.7" passes if the value rounds to 1.7.
-4. **Figure 3.** It compares the 66 points of Figure 3 (`Temp/figure3_data.csv`) with the reference points (`Code/helpers/figure_values.json`). Each point must be in the file once, in the same panel and with the same PPP type. The effect size can differ by at most 0.0005 and the cost saving by at most 1 dollar. The file must hold no other point. The image `Figures/Figure_3.png` must exist. In a run of the master script, the image must also be newer than the start of the run.
+2. **Workbooks.** It reads each workbook in `Output/Tables/`. It compares the caption, the cells and the note of the workbook with the paper.
+3. **Numbers in the text.** It compares 24 numbers that the text cites but no table prints (`Output/Tables/Text_Numbers.xlsx`) with the text of the paper (`Code/helpers/paper_text_values.json`). Examples are the sample counts, the range of the leave-one-program-out estimates and the weight shares of programs. Each number has a rule. For example, "about 1.7" passes if the value rounds to 1.7.
+4. **Figure 3.** It compares the 66 points of Figure 3 (`Temp/figure3_data.csv`) with the reference points (`Code/helpers/figure_values.json`). Each point must be in the file once, in the same panel and with the same PPP type. The effect size can differ by at most 0.0005 and the cost saving by at most 1 dollar. The file must hold no other point. The image `Output/Figures/Figure_3.png` must exist. In a run of the master script, the image must also be newer than the start of the run.
 
 The script prints one line for each table and each text number, and the lines of the Figure 3 check. The end of a correct run is:
 
@@ -154,11 +154,11 @@ The script prints one line for each table and each text number, and the lines of
 RESULT: All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper, and 66 of 66 points of Figure 3 agree with figure_values.json.
 ```
 
-If a value differs, the script prints the table, the row, the column, the value of the package and the value of the paper. The master script then reports that the outputs were written but differ from the paper, and ends with exit code 1. The outputs are still in `Tables/`.
+If a value differs, the script prints the table, the row, the column, the value of the package and the value of the paper. The master script then reports that the run wrote the outputs but that they differ from the paper, and ends with exit code 1. The outputs are still in `Output/Tables/`.
 
 The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for Tables 2 to 13, Appendix B, Appendix D and the text. For Appendix A, the cells, the caption and the note come from the main-estimates version of 2026-10-16. Revision 2 still prints an older Appendix A that pools all estimates. That older table does not use one main estimate per paper, program, subject and sample type, so the package does not reproduce it.
 
-The reference points of Figure 3 come from the package data. Revision 2 prints a Figure 3 that uses an older version of the dataset. The printed figure puts Chile in the panel "Developed countries" and SEF with the charter schools. It also shows a Toledo point with a cost, and it plots 226 rows of the database. `Figures/Figure_3.png` corrects these points and plots only the 66 main estimates with a cost.
+The reference points of Figure 3 come from the package data. Revision 2 prints a Figure 3 that uses an older version of the dataset. The printed figure puts Chile in the panel "Developed countries" and SEF with the charter schools. It also shows a Toledo point with a cost, and it plots 226 rows of the database. `Output/Figures/Figure_3.png` corrects these points and plots only the 66 main estimates with a cost.
 
 ### Logs
 **Warning: the Stata logs in `logs/` hold the serial number of your Stata license. Do not publish the folder `logs/`.** The zip file does not hold a `logs/` folder.
@@ -184,7 +184,7 @@ The reference points of Figure 3 come from the package data. Revision 2 prints a
 
 ### Outputs Generated by This Package
 
-`7.Write-Tables.py` writes every table file in the table below to `Tables/`. `8.Figure-3.do` draws Figure 3 in `Figures/`. The third column gives the script that makes the estimates. `9.Check-Tables.py` then compares each output with the paper (Section 3).
+`7.Write-Tables.py` writes every table file in the table below to `Output/Tables/`. `8.Figure-3.do` draws Figure 3 in `Output/Figures/`. The third column gives the script that makes the estimates. `9.Check-Tables.py` then compares each output with the paper (Section 3).
 
 | Exhibit | Output Filename | Estimates from | Content |
 |---|---|---|---|
@@ -203,7 +203,7 @@ The reference points of Figure 3 come from the package data. Revision 2 prints a
 | Appendix A | `AppendixA.xlsx` | `3.Pooled-Estimates.do` | Effect sizes by country and program |
 | Appendix B | `AppendixB.xlsx` | `3.Pooled-Estimates.do` | RCE by country and program |
 | Appendix D | `AppendixD.xlsx` | `2.Private-Share.py` | Share of private provision by country |
-| Figure 3 | `Figures/Figure_3.png` | `8.Figure-3.do` | Cost savings per student and effect sizes of the 66 main estimates of Table 3, in two panels: high-income countries and low- and middle-income countries |
+| Figure 3 | `Figure_3.png` | `8.Figure-3.do` | Cost savings per student and effect sizes of the 66 main estimates of Table 3, in two panels: high-income countries and low- and middle-income countries |
 | Text | `Text_Numbers.xlsx` | `3.Pooled-Estimates.do`, `5.Sensitivity.do`, `6.Student-Weights.do` | 24 numbers that the text cites and no table prints |
 
 Each table file holds the caption, the table and the note of the paper. Each cell holds the printed lines of the cell. Examples are the estimate with its stars, the standard error, and the numbers of estimates (Ne) and papers (Np). `7.Write-Tables.py` also writes all tables to `Temp/tables.json` and the text numbers to `Temp/text_numbers.json` for the check step.
@@ -241,7 +241,7 @@ The text also cites numbers that need data outside the package, for example the 
 
 ### Runtime
 
-- The full run takes less than one minute on a laptop. On the test machine, a full run with the preflight takes 17 to 20 seconds.
+- The full run takes less than one minute on a laptop. On the test machine, a full run with the preflight takes 17 to 23 seconds.
 - Memory use is small.
 
 ---
@@ -271,8 +271,8 @@ The text also cites numbers that need data outside the package, for example the 
 
 ### Tables, Figure 3 and Check
 
-- `7.Write-Tables.py` writes the tables and the text numbers of Section 4 to `Tables/`, `Temp/tables.json` and `Temp/text_numbers.json`.
-- `8.Figure-3.do` draws Figure 3 (`Figures/Figure_3.png`). The points are the main estimates of Table 3 with a cost after `helpers/costs.do`. The x axis is the public cost minus the government cost of the program, and the y axis is the effect size. For Andhra Pradesh (paper 1) and Dayton PACE (paper 12), the cost of the program is the funder cost that the database records. The do-file stops if the points differ from the main estimates with an RCE in `Temp/main_selection.csv`. It also writes the points to `Temp/figure3_data.csv`.
+- `7.Write-Tables.py` writes the tables and the text numbers of Section 4 to `Output/Tables/`, `Temp/tables.json` and `Temp/text_numbers.json`.
+- `8.Figure-3.do` draws Figure 3 (`Output/Figures/Figure_3.png`). The points are the main estimates of Table 3 with a cost after `helpers/costs.do`. The x axis is the public cost minus the government cost of the program, and the y axis is the effect size. For Andhra Pradesh (paper 1) and Dayton PACE (paper 12), the cost of the program is the funder cost that the database records. The do-file stops if the points differ from the main estimates with an RCE in `Temp/main_selection.csv`. It also writes the points to `Temp/figure3_data.csv`.
 - `9.Check-Tables.py` does the four checks of Section 3. It prints one line per table and per text number, and a total line. It returns exit code 1 if a value differs. You can also run it alone: `python3 Code/9.Check-Tables.py`.
 
 ### Helper Files (`Code/helpers/`)
@@ -298,7 +298,9 @@ The text also cites numbers that need data outside the package, for example the 
 
 ## 7. Folder Structure
 
-The zip file holds `README.md`, `requirements.txt`, `Code/` and `Data/`. The master script makes `Temp/`, `Tables/`, `Figures/` and `logs/` when it runs.
+The zip file holds `README.md`, `requirements.txt`, `Code/` and `Data/`. The master script makes `Temp/`, `Output/Tables/`, `Output/Figures/` and `logs/` when it runs.
+
+The GitHub repository also holds `Output/` with the outputs of the last run. A new run replaces these files.
 
 ```text
 Education-PPPs/
@@ -331,7 +333,8 @@ Education-PPPs/
   ├─ Data/
   │   └─ Input files (Section 2)
   ├─ Temp/      (made by the run) intermediate datasets, workbooks, CSV and JSON files
-  ├─ Tables/    (made by the run) the tables and the text numbers of Section 4
-  ├─ Figures/   (made by the run) Figure 3 (Figure_3.png)
+  ├─ Output/    (made by the run) the outputs of the last run
+  │   ├─ Tables/    the tables and the text numbers of Section 4
+  │   └─ Figures/   Figure 3 (Figure_3.png)
   └─ logs/      (made by the run) the log of each step
 ```

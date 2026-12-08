@@ -16,7 +16,7 @@
 * low- and middle-income panel, as in Tables 2 and 3.
 *
 * Inputs:  Temp/Test Scores.dta, Temp/main_selection.csv
-* Outputs: Figures/Figure_3.png, Temp/figure3_data.csv
+* Outputs: Output/Figures/Figure_3.png, Temp/figure3_data.csv
 *******************************************************************************/
 
 do "Setup.do"

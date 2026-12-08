@@ -1,7 +1,7 @@
-# Outputs of a run
+# Git ignores the intermediate files and the logs of a run.
+# The Stata logs hold the license serial, so git must not
+# track them. Git tracks Output/.
 Temp/
-Tables/
-Figures/
 logs/
 *.log
 

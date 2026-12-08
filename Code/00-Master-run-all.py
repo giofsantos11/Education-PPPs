@@ -63,10 +63,10 @@ CODE_FILES = [
     "helpers/figure_values.json",
 ]
 
-TABLE_FILES = [f"Tables/Table{i:02d}.xlsx" for i in range(2, 14)] + [
-    "Tables/AppendixA.xlsx", "Tables/AppendixB.xlsx", "Tables/AppendixD.xlsx"]
-TEXT_FILE = "Tables/Text_Numbers.xlsx"
-FIGURE_FILE = "Figures/Figure_3.png"
+TABLE_FILES = [f"Output/Tables/Table{i:02d}.xlsx" for i in range(2, 14)] + [
+    "Output/Tables/AppendixA.xlsx", "Output/Tables/AppendixB.xlsx", "Output/Tables/AppendixD.xlsx"]
+TEXT_FILE = "Output/Tables/Text_Numbers.xlsx"
+FIGURE_FILE = "Output/Figures/Figure_3.png"
 
 # (kind, file, what the step does, files that the step writes). The master
 # deletes these files before the run and checks after each step that the
@@ -320,11 +320,12 @@ def clean_outputs(root):
     """Remove the outputs of an earlier run, so that every output comes from this run.
 
     The function removes only the files that the steps write (STEPS) and the
-    logs of the steps. Other files in Temp/, Tables/, Figures/ and logs/ stay.
+    logs of the steps. Other files in Temp/, Output/Tables/, Output/Figures/ and
+    logs/ stay.
     """
-    for folder in ("Temp", "Tables", "Figures", "logs"):
+    for folder in ("Temp", "Output/Tables", "Output/Figures", "logs"):
         try:
-            (root / folder).mkdir(exist_ok=True)
+            (root / folder).mkdir(parents=True, exist_ok=True)
         except OSError as e:
             raise Stop(f"The folder {root / folder} cannot be made ({e.strerror}).\n"
                        "The package folder must be writable. Copy the package to a folder where you can write.")
@@ -434,7 +435,7 @@ def main():
                 if code == 1:
                     times.append((name, time.time() - t0))
                     say()
-                    say("RESULT: the outputs were written to " + str(root / "Tables") + ",")
+                    say("RESULT: the run wrote the outputs to " + str(root / "Output" / "Tables") + ",")
                     say("but they differ from the paper. The differences are above and in " + str(log) + ".")
                     say(check_line)
                     return 1
@@ -449,8 +450,8 @@ def main():
     for name, t in times:
         say(f"    {name:24s} {t:6.1f} s")
     say(f"    {'Total (with preflight)':24s} {time.time() - start:6.1f} s")
-    say(f"Tables : {root / 'Tables'} ({len(TABLE_FILES)} tables and {Path(TEXT_FILE).name})")
-    say(f"Figures: {root / 'Figures'} ({Path(FIGURE_FILE).name})")
+    say(f"Tables : {root / 'Output' / 'Tables'} ({len(TABLE_FILES)} tables and {Path(TEXT_FILE).name})")
+    say(f"Figures: {root / 'Output' / 'Figures'} ({Path(FIGURE_FILE).name})")
     say(f"Logs   : {root / 'logs'}")
     say("RESULT: " + check_line)
     return 0

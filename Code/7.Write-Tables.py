@@ -1,7 +1,7 @@
 """7.Write-Tables.py: write the tables of the paper.
 
 Reads the estimation outputs in Temp/ and writes each table of the paper to
-Tables/, one Excel file per table, in the layout that the paper prints:
+Output/Tables/, one Excel file per table, in the layout that the paper prints:
 caption, header, rows and note. Each cell holds the lines of the printed cell
 (for example the estimate with its stars, the SE in parentheses, and the
 numbers of estimates and papers).
@@ -11,10 +11,10 @@ in helpers/table_specs.json. Tables 6 and 9 to 13 and Appendix D are built
 from the CSV files of steps 2 and 4 to 6. Captions and notes are in
 helpers/table_text.json.
 
-The script also writes Tables/Text_Numbers.xlsx and Temp/text_numbers.json:
+The script also writes Output/Tables/Text_Numbers.xlsx and Temp/text_numbers.json:
 the numbers that the text of the paper cites and that no table prints (the
 sample counts, the leave-one-program-out range and the weight shares of
-programs). 8.Check-Tables.py compares them with the paper.
+programs). 9.Check-Tables.py compares them with the paper.
 
 Rules for the cells:
 - Stars: *** p < 0.01, ** p < 0.05, * p < 0.10. The p-values of the RCE test
@@ -244,7 +244,7 @@ CHILE = "Chile universal vouchers"
 def text_numbers():
     """The numbers that the text cites, as a list of (id, quantity, value).
 
-    A value is a number at full precision or a text. 8.Check-Tables.py applies
+    A value is a number at full precision or a text. 9.Check-Tables.py applies
     the precision of the paper (helpers/paper_text_values.json).
     """
     out = []
@@ -311,7 +311,7 @@ def write_text_numbers(items, path):
     for it in items:
         v = it["value"]
         ws.append([it["id"], it["quantity"], round(v, 6) if isinstance(v, float) else v])
-    ws.append(["Note: 8.Check-Tables.py compares each value with the text of the paper "
+    ws.append(["Note: 9.Check-Tables.py compares each value with the text of the paper "
                "(helpers/paper_text_values.json)."])
     for col, width in zip("ABC", (6, 70, 34)):
         ws.column_dimensions[col].width = width
@@ -374,10 +374,10 @@ if __name__ == "__main__":
     order = [f"Table {i}" for i in range(2, 14)] + ["Appendix A", "Appendix B", "Appendix D"]
     for key in order:
         write_xlsx(key, tables[key], TABLE_DIR / file_name(key))
-        print(f"{key:11s} -> Tables/{file_name(key)} ({len(tables[key]) - 1} rows)")
+        print(f"{key:11s} -> Output/Tables/{file_name(key)} ({len(tables[key]) - 1} rows)")
     (TEMP_DIR / "tables.json").write_text(json.dumps({k: tables[k] for k in order}, ensure_ascii=False, indent=1),
                                           encoding="utf-8")
     numbers = text_numbers()
     write_text_numbers(numbers, TABLE_DIR / "Text_Numbers.xlsx")
     (TEMP_DIR / "text_numbers.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Text numbers -> Tables/Text_Numbers.xlsx ({len(numbers)} numbers)")
+    print(f"Text numbers -> Output/Tables/Text_Numbers.xlsx ({len(numbers)} numbers)")

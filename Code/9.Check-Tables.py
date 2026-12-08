@@ -6,7 +6,7 @@ The script does four checks.
    of the cell joined by newlines. The check compares the full text of the
    cell, so it finds a change in an estimate, a star, a standard error or a
    count.
-2. Workbooks. It reads each workbook in Tables/ and compares its caption,
+2. Workbooks. It reads each workbook in Output/Tables/ and compares its caption,
    its cells and its note with the paper (helpers/paper_values.json). The
    workbooks show Ne and Np where Temp/tables.json has N_e and N_p.
 3. Numbers in the text. It compares Temp/text_numbers.json with
@@ -16,7 +16,7 @@ The script does four checks.
    8.Figure-3.do writes, with helpers/figure_values.json. Each point must be
    in the file once, with the same panel and PPP type. The effect size can
    differ by at most 0.0005 and the cost saving by at most 1 dollar. The file
-   must hold no other point. The image Figures/Figure_3.png must exist. When
+   must hold no other point. The image Output/Figures/Figure_3.png must exist. When
    the master script gives the start time of the run (REPRO_RUN_START), the
    image must also be newer than that time.
 
@@ -41,7 +41,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from Paths import CODE_DIR, FIG_DIR, TABLE_DIR, TEMP_DIR
+from Paths import BASE_DIR, CODE_DIR, FIG_DIR, TABLE_DIR, TEMP_DIR
 
 MAX_SHOWN = 5  # The script prints the first differences of each table.
 PASS_LINE = "All checks pass:"
@@ -309,7 +309,10 @@ def read_figure_data(path):
 
 def check_figure_image(path, run_start):
     """Return a list of problems with the image of Figure 3."""
-    name = f"{path.parent.name}/{path.name}"
+    try:
+        name = path.resolve().relative_to(BASE_DIR.resolve()).as_posix()
+    except ValueError:
+        name = str(path)
     if not path.is_file():
         return [f"the image {name} does not exist"]
     with open(path, "rb") as f:
@@ -386,7 +389,7 @@ def main():
     parser.add_argument("--figure-values", default=str(CODE_DIR / "helpers" / "figure_values.json"),
                         help="reference points of Figure 3 (default: Code/helpers/figure_values.json)")
     parser.add_argument("--figure-image", default=str(FIG_DIR / "Figure_3.png"),
-                        help="image of Figure 3 (default: Figures/Figure_3.png)")
+                        help="image of Figure 3 (default: Output/Figures/Figure_3.png)")
     args = parser.parse_args()
     # The master script gives the start time of the run in seconds since the epoch.
     start = os.environ.get("REPRO_RUN_START", "").strip()
@@ -401,7 +404,7 @@ def main():
     print("1. Table cells (Temp/tables.json against the paper)")
     c_equal, c_total, c_diff = check_cells(made_all, paper["tables"])
     print()
-    print("2. Workbooks in Tables/ (caption, cells and note against the paper)")
+    print("2. Workbooks in Output/Tables/ (caption, cells and note against the paper)")
     cap, note, wb = check_workbooks(paper)
     print()
     print("3. Numbers in the text (Temp/text_numbers.json against the paper)")
