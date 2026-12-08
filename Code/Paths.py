@@ -12,9 +12,10 @@ BASE_DIR = Path(os.environ.get("REPRO_DIR", CODE_DIR.parent))
 CODE_DIR = BASE_DIR / "Code"
 DATA_DIR = BASE_DIR / "Data"
 TEMP_DIR = BASE_DIR / "Temp"
-TABLE_DIR = BASE_DIR / "Tables"
 LOG_DIR = BASE_DIR / "logs"
-FIG_DIR = BASE_DIR / "Figures"
+OUTPUT_DIR = BASE_DIR / "Output"
+TABLE_DIR = OUTPUT_DIR / "Tables"
+FIG_DIR = OUTPUT_DIR / "Figures"
 
-for d in (TEMP_DIR, TABLE_DIR, LOG_DIR, FIG_DIR):
-    d.mkdir(exist_ok=True)
+for d in (TEMP_DIR, LOG_DIR, OUTPUT_DIR, TABLE_DIR, FIG_DIR):
+    d.mkdir(parents=True, exist_ok=True)
