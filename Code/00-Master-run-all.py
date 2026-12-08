@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # 00-Master-run-all.py
 # Runs the full package: it builds the dataset, makes the estimates, writes
-# the tables and the text numbers, and compares them with the paper.
+# the tables and the text numbers, and draws Figure 3. Then it compares the
+# outputs with the paper.
 #
 # Run it with one command. The commands below start in the folder
 # Education-PPPs. From another folder, give the full path of this file.
@@ -14,8 +15,11 @@
 # PROJECT_DIR: the folder that holds Code/ and Data/. Empty means the folder
 #              one level above Code/, so the package runs from any place.
 # STATA_EXE:   the full path of the Stata executable. Empty means that the
-#              script uses the environment variable STATA_EXE if it is set,
-#              and else tests each Stata in the usual install folders.
+#              script uses the environment variable STATA_EXE if it is set.
+#              If the variable names a missing file, the script prints a note
+#              and uses the automatic search. If the variable is missing or
+#              empty, the script also uses the automatic search: it tests each
+#              Stata in the usual install folders.
 #              Example (macOS):   r"/Applications/StataNow/StataMP.app/Contents/MacOS/stata-mp"
 #              Example (Windows): r"C:\Program Files\Stata19\StataMP-64.exe"
 PROJECT_DIR = r""
@@ -56,11 +60,13 @@ CODE_FILES = [
     "Setup.do", "Paths.py", "helpers/pool.do", "helpers/costs.do", "helpers/select_main.do",
     "helpers/value_fixes.do", "helpers/table_generator.do", "helpers/table_specs.json",
     "helpers/table_text.json", "helpers/paper_values.json", "helpers/paper_text_values.json",
+    "helpers/figure_values.json",
 ]
 
 TABLE_FILES = [f"Tables/Table{i:02d}.xlsx" for i in range(2, 14)] + [
     "Tables/AppendixA.xlsx", "Tables/AppendixB.xlsx", "Tables/AppendixD.xlsx"]
 TEXT_FILE = "Tables/Text_Numbers.xlsx"
+FIGURE_FILE = "Figures/Figure_3.png"
 
 # (kind, file, what the step does, files that the step writes). The master
 # deletes these files before the run and checks after each step that the
@@ -80,7 +86,9 @@ STEPS = [
       "Temp/program_weights.csv", "Temp/private_share_counts.csv"]),
     ("python", "7.Write-Tables.py", "write the tables and the text numbers",
      ["Temp/tables.json", "Temp/text_numbers.json"] + TABLE_FILES + [TEXT_FILE]),
-    ("check", "8.Check-Tables.py", "compare the outputs with the paper", []),
+    ("stata", "8.Figure-3.do", "draw Figure 3 (cost savings and effect sizes of the main estimates)",
+     ["Temp/figure3_data.csv", FIGURE_FILE]),
+    ("check", "9.Check-Tables.py", "compare the outputs with the paper", []),
 ]
 PASS_LINE = "All checks pass:"
 FAIL_LINE = "The check found differences:"
@@ -191,12 +199,15 @@ def stata_candidates():
             raise Stop(f"STATA_EXE is {STATA_EXE}, but that file does not exist.\n"
                        f"Correct {edit_hint('STATA_EXE')}, or leave it empty for the automatic search.")
         return [exe], "the setting STATA_EXE"
-    if os.environ.get("STATA_EXE", "").strip():
-        exe = inside(os.path.expanduser(os.environ["STATA_EXE"].strip()))
-        if not os.path.isfile(exe):
-            raise Stop(f"The environment variable STATA_EXE is {os.environ['STATA_EXE']}, but that file does not exist.\n"
-                       f"Correct the variable or remove it. You can also write the path in {edit_hint('STATA_EXE')}.")
-        return [exe], "the environment variable STATA_EXE"
+    env = os.environ.get("STATA_EXE", "").strip().strip('"').strip("'")
+    if env:
+        exe = inside(os.path.expanduser(env))
+        if os.path.isfile(exe):
+            return [exe], "the environment variable STATA_EXE"
+        # A variable that another program set can point to a Stata that is
+        # gone. The script then uses the automatic search and says so.
+        say(f"Note           : the environment variable STATA_EXE is {os.environ['STATA_EXE']}, but that file does "
+            "not exist. The script ignores the variable and searches the usual install folders.")
     found = search_stata()
     if not found:
         raise Stop("Stata was not found in the usual install folders.\n"
@@ -309,9 +320,9 @@ def clean_outputs(root):
     """Remove the outputs of an earlier run, so that every output comes from this run.
 
     The function removes only the files that the steps write (STEPS) and the
-    logs of the steps. Other files in Temp/, Tables/ and logs/ stay.
+    logs of the steps. Other files in Temp/, Tables/, Figures/ and logs/ stay.
     """
-    for folder in ("Temp", "Tables", "logs"):
+    for folder in ("Temp", "Tables", "Figures", "logs"):
         try:
             (root / folder).mkdir(exist_ok=True)
         except OSError as e:
@@ -389,7 +400,7 @@ def main():
         sys.stdout.reconfigure(errors="replace")
     start = time.time()
     root = project_dir()
-    say("Education PPPs: reproduction of the tables of the paper")
+    say("Education PPPs: reproduction of the tables and Figure 3 of the paper")
     say(f"Project folder : {root}")
     say(f"Python         : {sys.version.split()[0]} ({sys.executable})")
 
@@ -406,6 +417,8 @@ def main():
     env = os.environ.copy()
     env["REPRO_DIR"] = root.as_posix()
     env["PYTHONIOENCODING"] = "utf-8"
+    # The check step uses the start time to test that Figure 3 comes from this run.
+    env["REPRO_RUN_START"] = repr(start)
 
     times, check_line = [], ""
     for n, (kind, name, what, outputs) in enumerate(STEPS, 1):
@@ -437,6 +450,7 @@ def main():
         say(f"    {name:24s} {t:6.1f} s")
     say(f"    {'Total (with preflight)':24s} {time.time() - start:6.1f} s")
     say(f"Tables : {root / 'Tables'} ({len(TABLE_FILES)} tables and {Path(TEXT_FILE).name})")
+    say(f"Figures: {root / 'Figures'} ({Path(FIGURE_FILE).name})")
     say(f"Logs   : {root / 'logs'}")
     say("RESULT: " + check_line)
     return 0

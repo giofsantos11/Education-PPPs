@@ -43,6 +43,9 @@ destring pvalue, replace
 destring SD, replace
 
 append using `equity'
+* __src is the position of each row in the two database sheets. Section 4
+* uses it to break ties.
+gen long __src = _n
 
 *-------------------------------------------------------------------------------
 * 2. Fill core identifiers within paper
@@ -100,7 +103,32 @@ sort PaperID Yearlevel Effectlabel Sampletype Programage Typeofsubjectcombinedsp
 
 duplicates tag EffectsizeinSD Sampletype SEstd Typeofsubjectcombinedspecif Subjectsincluded flag, gen(tag)
 
+* Keep the copy that the paper used. "duplicates drop" keeps the first copy in
+* the sort order, and Stata breaks ties in a sort at random. So another
+* computer or Stata edition can keep another copy. Data/row_order.dta holds
+* the rows of the paper. __st repeats the sample harmonization of section 5,
+* because row_order.dta holds the harmonized sample type.
+gen __st = Sampletype
+replace __st = "Racial minorities" if __st == "Black" | __st == "Predominantly black and latino" | __st == "Immigrants"
+replace __st = "Low income" if __st == "Free lunch recipients" | __st == "Urban" | __st == "Moderate and low income " | __st == "Disadvantaged"
+replace __st = "All" if __st == "Male" | __st == "Female"
+preserve
+use PaperID Programname Sampletype Typeofsubjectcombinedspecif Programage Yearlevel EffectsizeinSD SEstd Definition Effectlabel using "${data}/row_order.dta", clear
+rename Sampletype __st
+gen byte __paper = 1
+tempfile paper_rows
+save `paper_rows'
+restore
+merge m:1 PaperID Programname __st Typeofsubjectcombinedspecif Programage Yearlevel EffectsizeinSD SEstd Definition Effectlabel using `paper_rows', keep(master match) nogen
+replace __paper = 0 if missing(__paper)
+* Each group of copies with an effect size holds a row of the paper. In one
+* group (paper 89, Chicago and Philadelphia) two copies match the same row.
+* The paper kept the later row of the database.
+bysort EffectsizeinSD SEstd Sampletype flag: egen __n_paper = total(__paper)
+assert __n_paper >= 1 if !missing(EffectsizeinSD)
+gsort EffectsizeinSD SEstd Sampletype flag -__paper -__src
 duplicates drop EffectsizeinSD SEstd Sampletype  flag, force
+drop __src __st __paper __n_paper
 drop AC - tag
 
 

@@ -30,8 +30,9 @@ global data   "${dir}/Data"
 global temp   "${dir}/Temp"
 global tables "${dir}/Tables"
 global logs   "${dir}/logs"
+global figures "${dir}/Figures"
 
-foreach f in temp tables logs {
+foreach f in temp tables logs figures {
     capture mkdir "${`f'}"
 }
 

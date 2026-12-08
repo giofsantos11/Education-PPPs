@@ -14,6 +14,7 @@ DATA_DIR = BASE_DIR / "Data"
 TEMP_DIR = BASE_DIR / "Temp"
 TABLE_DIR = BASE_DIR / "Tables"
 LOG_DIR = BASE_DIR / "logs"
+FIG_DIR = BASE_DIR / "Figures"
 
-for d in (TEMP_DIR, TABLE_DIR, LOG_DIR):
+for d in (TEMP_DIR, TABLE_DIR, LOG_DIR, FIG_DIR):
     d.mkdir(exist_ok=True)

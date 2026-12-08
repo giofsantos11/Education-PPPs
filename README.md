@@ -5,7 +5,7 @@
 
 ## 1. Overview
 
-This package contains the data and the code that produce the tables of the paper:
+This package contains the data and the code that produce the tables and Figure 3 of the paper:
 **"Cost-Effectiveness of Charter Schools and Voucher Programs: A Review of Global Evidence"** (October 2026).
 
 ### Collaborators
@@ -27,10 +27,10 @@ This package contains the data and the code that produce the tables of the paper
 ### Objective
 The paper measures the cost-effectiveness of charter schools and voucher programs relative to public provision. It pools the effect sizes on test scores and the relative cost-effectiveness (RCE) of 68 evaluations. The RCE compares the learning per dollar of a program with the learning per dollar of public schools.
 
-One Python master script runs the package from start to end. The script checks the setup and calls Stata in batch mode for the dataset and the estimates. Then it writes the tables with Python. As the last step, it compares the outputs with the paper: every table cell, every caption and note, and 24 numbers that the text cites.
+One Python master script runs the package from start to end. The script checks the setup and calls Stata in batch mode for the dataset and the estimates. Then it writes the tables with Python and draws Figure 3 with Stata. As the last step, it compares the outputs with the paper: every table cell, every caption and note, and 24 numbers that the text cites. It also compares the 66 points of Figure 3 with the reference points of the package.
 
 ### Date of Production
-October 2026. The master script and the check step were added in November 2026.
+October 2026. The authors added the master script and the check step in November 2026. In December 2026, they added the Figure 3 step and a fix for runs on Windows.
 
 ---
 
@@ -109,7 +109,7 @@ STATA_EXE = r""
 
 Usually you change nothing.
 - `PROJECT_DIR` is the folder that holds `Code/` and `Data/`. If it is empty, the script uses the folder above `Code/`.
-- `STATA_EXE` is the full path of the Stata executable. If it is empty, the script uses the environment variable `STATA_EXE` when it is set. Else it searches the usual install folders on macOS, Windows and Linux.
+- `STATA_EXE` is the full path of the Stata executable. If it is empty, the script uses the environment variable `STATA_EXE` when it is set. Else it searches the usual install folders on macOS, Windows and Linux. The script removes quotes from the value of the variable. If the variable names a missing file, the script prints a note and uses the search.
 - The search tests each Stata that it finds with a one-line do-file. It takes the newest version that passes, and Stata/MP before Stata/SE before Stata/BE. Write a path between the quotes only if the script does not find a usable Stata.
 
 **Step 4. Run one command.** Run the master script in a terminal. You can run it from any folder.
@@ -128,32 +128,37 @@ Start the script from a terminal. On Windows, a double click on the file also st
 
 ### What the Master Script Does
 1. The script first does the preflight checks. It checks the Python version, the four Python packages, the input files and the code files. It finds Stata and runs a one-line test in a temporary folder. If one check fails, the script stops before the first step and prints one message.
-2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Tables/Table02.xlsx` and `Temp/headline.csv`, and the logs of the steps. Your own files in `Temp/`, `Tables/` and `logs/` stay. Thus every output comes from the current run.
-3. The script runs the eight steps of Section 6 in order and prints the time of each step. It moves each Stata log to `logs/` and keeps the output of each Python step in `logs/`. It stops at the first error. A pooled cell with no estimates is not an error: the table shows "-" for it.
-4. At the end, the script prints a summary: the time of each step, the folder of the tables and the result of the check.
+2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Tables/Table02.xlsx` and `Temp/headline.csv`, and the logs of the steps. Your own files in `Temp/`, `Tables/`, `Figures/` and `logs/` stay. Thus every output comes from the current run.
+3. The script runs the nine steps of Section 6 in order and prints the time of each step. It moves each Stata log to `logs/` and keeps the output of each Python step in `logs/`. It stops at the first error. A pooled cell with no estimates is not an error: the table shows "-" for it.
+4. At the end, the script prints a summary. The summary gives the time of each step and the folders of the tables and the figure. It also gives the result of the check.
 
 You can run the script again at any time, and it gives the same outputs.
 
 ### The Check Step
-The last step, `8.Check-Tables.py`, does three checks:
+The last step, `9.Check-Tables.py`, does four checks:
 1. **Table cells.** It compares the tables of the run (`Temp/tables.json`) with the values that the paper prints (`Code/helpers/paper_values.json`). It compares the full text of each cell. Thus it finds a change in an estimate, a star, a standard error or a count.
 2. **Workbooks.** It reads each workbook in `Tables/`. It compares the caption, the cells and the note of the workbook with the paper.
 3. **Numbers in the text.** It compares 24 numbers that the text cites but no table prints (`Tables/Text_Numbers.xlsx`) with the text of the paper (`Code/helpers/paper_text_values.json`). Examples are the sample counts, the range of the leave-one-program-out estimates and the weight shares of programs. Each number has a rule. For example, "about 1.7" passes if the value rounds to 1.7.
+4. **Figure 3.** It compares the 66 points of Figure 3 (`Temp/figure3_data.csv`) with the reference points (`Code/helpers/figure_values.json`). Each point must be in the file once, in the same panel and with the same PPP type. The effect size can differ by at most 0.0005 and the cost saving by at most 1 dollar. The file must hold no other point. The image `Figures/Figure_3.png` must exist. In a run of the master script, the image must also be newer than the start of the run.
 
-The script prints one line for each table and each text number. The end of a correct run is:
+The script prints one line for each table and each text number, and the lines of the Figure 3 check. The end of a correct run is:
 
 ```text
-      W7  same      Program with the largest student population: package Chile universal vouchers, paper Chile universal vouchers
-      24 of 24 text numbers agree with the paper.
+      4. Figure 3 (Temp/figure3_data.csv against helpers/figure_values.json, and the image)
+      Figure 3   same (66 of 66 points)
+      Figure 3   the image Figure_3.png exists and is newer than the start of the run.
+      66 of 66 points of Figure 3 agree with figure_values.json.
 
-      All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper.
+      All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper, and 66 of 66 points of Figure 3 agree with figure_values.json.
 ...
-RESULT: All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper.
+RESULT: All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper, and 66 of 66 points of Figure 3 agree with figure_values.json.
 ```
 
 If a value differs, the script prints the table, the row, the column, the value of the package and the value of the paper. The master script then reports that the outputs were written but differ from the paper, and ends with exit code 1. The outputs are still in `Tables/`.
 
 The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for Tables 2 to 13, Appendix B, Appendix D and the text. For Appendix A, the cells, the caption and the note come from the main-estimates version of 2026-10-16. Revision 2 still prints an older Appendix A that pools all estimates. That older table does not use one main estimate per paper, program, subject and sample type, so the package does not reproduce it.
+
+The reference points of Figure 3 come from the package data. Revision 2 prints a Figure 3 that uses an older version of the dataset. The printed figure puts Chile in the panel "Developed countries" and SEF with the charter schools. It also shows a Toledo point with a cost, and it plots 226 rows of the database. `Figures/Figure_3.png` corrects these points and plots only the 66 main estimates with a cost.
 
 ### Logs
 **Warning: the Stata logs in `logs/` hold the serial number of your Stata license. Do not publish the folder `logs/`.** The zip file does not hold a `logs/` folder.
@@ -161,6 +166,7 @@ The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for
 ### Troubleshooting
 - If the script prints "Stata was not found", write the full path of the Stata executable in the `STATA_EXE` line. The message gives the line number. Two examples are `/Applications/Stata/StataMP.app/Contents/MacOS/stata-mp` (macOS) and `C:\Program Files\Stata19\StataMP-64.exe` (Windows).
 - The script can stop with "This package needs Stata 16 or later" or "No Stata that the search found can run the package". Then write the path of a newer Stata in the `STATA_EXE` line.
+- The script can print a note that says "the environment variable STATA_EXE is ..., but that file does not exist". Then correct the variable or remove it.
 - If the script prints "These Python packages are missing or too old", run the `pip` command that the message prints. The command uses the same Python that runs the master script. If pip stops with "externally-managed-environment", use the virtual environment of Step 2.
 - If the script prints "Stata stopped with an error in ...", read the last lines of the Stata log in the message. The full log is in `logs/` and has the name of the do-file, for example `logs/3.Pooled-Estimates.log`. The output of each Python step is in `logs/` too, for example `logs/7.Write-Tables.log`.
 - If the script prints "The file ... cannot be removed", a table or a dataset is open in Excel or Stata. Close it and run the script again.
@@ -178,7 +184,7 @@ The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for
 
 ### Outputs Generated by This Package
 
-`7.Write-Tables.py` writes every file in the table below to `Tables/`. The third column gives the script that makes the estimates. `8.Check-Tables.py` then compares each output with the paper (Section 3).
+`7.Write-Tables.py` writes every table file in the table below to `Tables/`. `8.Figure-3.do` draws Figure 3 in `Figures/`. The third column gives the script that makes the estimates. `9.Check-Tables.py` then compares each output with the paper (Section 3).
 
 | Exhibit | Output Filename | Estimates from | Content |
 |---|---|---|---|
@@ -197,13 +203,14 @@ The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for
 | Appendix A | `AppendixA.xlsx` | `3.Pooled-Estimates.do` | Effect sizes by country and program |
 | Appendix B | `AppendixB.xlsx` | `3.Pooled-Estimates.do` | RCE by country and program |
 | Appendix D | `AppendixD.xlsx` | `2.Private-Share.py` | Share of private provision by country |
+| Figure 3 | `Figures/Figure_3.png` | `8.Figure-3.do` | Cost savings per student and effect sizes of the 66 main estimates of Table 3, in two panels: high-income countries and low- and middle-income countries |
 | Text | `Text_Numbers.xlsx` | `3.Pooled-Estimates.do`, `5.Sensitivity.do`, `6.Student-Weights.do` | 24 numbers that the text cites and no table prints |
 
 Each table file holds the caption, the table and the note of the paper. Each cell holds the printed lines of the cell. Examples are the estimate with its stars, the standard error, and the numbers of estimates (Ne) and papers (Np). `7.Write-Tables.py` also writes all tables to `Temp/tables.json` and the text numbers to `Temp/text_numbers.json` for the check step.
 
 The package does not produce these exhibits:
 - Table 1 and Appendix C describe the programs in words.
-- Figures 1 to 4 are not part of this package. `Temp/leave_one_out.csv` holds the estimates that Figure 4 shows, but the package draws no chart.
+- The package does not draw Figures 1, 2 and 4. `Temp/leave_one_out.csv` holds the estimates that Figure 4 shows.
 
 The text also cites numbers that need data outside the package, for example the results of the literature search. The package does not produce these numbers.
 
@@ -213,14 +220,14 @@ The text also cites numbers that need data outside the package, for example the 
 
 ### Computational Requirements
 
-- Operating system: macOS 26 (tested). The master script also has the Stata search and the batch flag for Windows and Linux, but these systems were not tested.
+- Operating system: macOS 26 (tested). The master script also has the Stata search and the batch flag for Windows and Linux. The tests ran only on macOS.
 - Internet access: not required.
 - Storage: about 3 MB, with the outputs.
 
 ### Software Requirements
 
 - **Stata 16 or later.** The package uses only official Stata commands. The `meta` command needs Stata 16 or later, and the preflight checks the version.
-  - The exact match with the paper was tested only with Stata/MP 19.0. After a sort, the order of tied rows can depend on the Stata version (see `Setup.do`). With an older Stata, the check step shows any difference.
+  - The tests of the exact match with the paper used only Stata/MP 19.0. After a sort, the order of tied rows can depend on the Stata version (see `Setup.do`). With an older Stata, the check step shows any difference.
   - The option to download the current WDI series (Section 6) needs the Stata package `wbopendata`.
 - **Python 3.9 or later.** The full run was tested with Python 3.12.
 
@@ -234,7 +241,7 @@ The text also cites numbers that need data outside the package, for example the 
 
 ### Runtime
 
-- The full run takes less than one minute on a laptop (about 15 seconds on the test machine, with the preflight).
+- The full run takes less than one minute on a laptop. On the test machine, a full run with the preflight takes 17 to 20 seconds.
 - Memory use is small.
 
 ---
@@ -243,7 +250,7 @@ The text also cites numbers that need data outside the package, for example the 
 
 ### Master Script
 
-- `00-Master-run-all.py` runs the package from start to end. The settings block at the top holds the two settings `PROJECT_DIR` and `STATA_EXE`. The script finds Stata, does the preflight checks and removes the outputs of an earlier run. Then it runs the eight steps below in order. It runs each Stata do-file in batch mode, checks the log for an error and moves the log to `logs/`.
+- `00-Master-run-all.py` runs the package from start to end. The settings block at the top holds the two settings `PROJECT_DIR` and `STATA_EXE`. The script finds Stata, does the preflight checks and removes the outputs of an earlier run. Then it runs the nine steps below in order. It runs each Stata do-file in batch mode, checks the log for an error and moves the log to `logs/`.
 
 ### Setup Files
 
@@ -262,10 +269,11 @@ The text also cites numbers that need data outside the package, for example the 
 - `5.Sensitivity.do` repeats the pooled RCE for other values of δ and for PPP overhead loads (Tables 10 and 11). It also drops one program at a time from the RCE sample (`Temp/leave_one_out.csv`).
 - `6.Student-Weights.do` pools the RCE with weights for the number of students in each program (Tables 6, 12 and 13). It also writes the weight share of each program (`Temp/program_weights.csv`). It also counts the main RCE estimates and papers in each country (`Temp/private_share_counts.csv`).
 
-### Tables and Check
+### Tables, Figure 3 and Check
 
 - `7.Write-Tables.py` writes the tables and the text numbers of Section 4 to `Tables/`, `Temp/tables.json` and `Temp/text_numbers.json`.
-- `8.Check-Tables.py` does the three checks of Section 3. It prints one line per table and per text number, and a total line. It returns exit code 1 if a value differs. You can also run it alone: `python3 Code/8.Check-Tables.py`.
+- `8.Figure-3.do` draws Figure 3 (`Figures/Figure_3.png`). The points are the main estimates of Table 3 with a cost after `helpers/costs.do`. The x axis is the public cost minus the government cost of the program, and the y axis is the effect size. For Andhra Pradesh (paper 1) and Dayton PACE (paper 12), the cost of the program is the funder cost that the database records. The do-file stops if the points differ from the main estimates with an RCE in `Temp/main_selection.csv`. It also writes the points to `Temp/figure3_data.csv`.
+- `9.Check-Tables.py` does the four checks of Section 3. It prints one line per table and per text number, and a total line. It returns exit code 1 if a value differs. You can also run it alone: `python3 Code/9.Check-Tables.py`.
 
 ### Helper Files (`Code/helpers/`)
 
@@ -279,17 +287,18 @@ The text also cites numbers that need data outside the package, for example the 
 - `table_specs.json` and `table_text.json` hold the rows, captions and notes of the tables.
 - `paper_values.json` holds the 849 table cells, the 15 captions and the 15 notes as the paper prints them. Its `source` entry names the version of the paper for each table (Section 3).
 - `paper_text_values.json` holds the 24 text numbers: the sentence of the paper, the value and the rule of each number.
+- `figure_values.json` holds the 66 reference points of Figure 3. Each point has the paper, the program, the subject, the panel and the PPP type. It also has the effect size and the cost saving. The file stores the full values of the run, so the tolerance of the check is the same in both directions.
 
 ### Two Notes on Exact Reproduction
 
 - **Frozen WDI series.** The World Bank revises the WDI series, so `Data/wdi_frozen.dta` holds the values that the paper used. To download the current series, set the global `refresh_wdi` to 1 in `1.Build-Dataset.do`. The results can then differ slightly from the paper.
-- **Row order.** Stata puts tied observations in random order after a sort. Some steps find rows by their position in the dataset (`Data/main_overrides.csv` and `helpers/value_fixes.do`). For this reason, `1.Build-Dataset.do` restores the row order of the paper from `Data/row_order.dta`.
+- **Row order.** Stata puts tied observations in random order after a sort. Some steps find rows by their position in the dataset (`Data/main_overrides.csv` and `helpers/value_fixes.do`). For this reason, `1.Build-Dataset.do` restores the row order of the paper from `Data/row_order.dta`. `1.Build-Dataset.do` also uses `Data/row_order.dta` to choose which copy of a duplicate row it keeps.
 
 ---
 
 ## 7. Folder Structure
 
-The zip file holds `README.md`, `requirements.txt`, `Code/` and `Data/`. The master script makes `Temp/`, `Tables/` and `logs/` when it runs.
+The zip file holds `README.md`, `requirements.txt`, `Code/` and `Data/`. The master script makes `Temp/`, `Tables/`, `Figures/` and `logs/` when it runs.
 
 ```text
 Education-PPPs/
@@ -306,7 +315,8 @@ Education-PPPs/
   │   ├─ 5.Sensitivity.do
   │   ├─ 6.Student-Weights.do
   │   ├─ 7.Write-Tables.py
-  │   ├─ 8.Check-Tables.py
+  │   ├─ 8.Figure-3.do
+  │   ├─ 9.Check-Tables.py
   │   └─ helpers/
   │       ├─ costs.do
   │       ├─ pool.do
@@ -316,10 +326,12 @@ Education-PPPs/
   │       ├─ table_specs.json
   │       ├─ table_text.json
   │       ├─ paper_values.json
-  │       └─ paper_text_values.json
+  │       ├─ paper_text_values.json
+  │       └─ figure_values.json
   ├─ Data/
   │   └─ Input files (Section 2)
   ├─ Temp/      (made by the run) intermediate datasets, workbooks, CSV and JSON files
   ├─ Tables/    (made by the run) the tables and the text numbers of Section 4
+  ├─ Figures/   (made by the run) Figure 3 (Figure_3.png)
   └─ logs/      (made by the run) the log of each step
 ```
