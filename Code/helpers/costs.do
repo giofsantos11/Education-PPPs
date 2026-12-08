@@ -45,9 +45,9 @@ replace relcost_se = (SEstd / ppp_cost_comp) / (0.25 / public_cost_comp) if __co
 drop __cost_changed
 
 * 4. Imputed government costs for papers with no cost data in the database
-*    (Data_external/imputed_costs/imputed_costs.csv and its README). The costs
-*    in US dollars are converted to 2017 PPP dollars with gdp_deflator, as in
-*    01_data_clean_equity.do.
+*    (Data/imputed_costs.csv, with the source of each value in the file). The
+*    costs in US dollars are converted to 2017 PPP dollars with gdp_deflator,
+*    the deflator of all other costs (1.Build-Dataset.do).
 *    - Quebec (108): r = 6,913 / 3,695 = 1.87 (CAD, 2004-05).
 *    - UK academies (110): r = 5,954.4 / 7,095.4 = 0.84 (GBP, 2011-12).
 preserve
@@ -71,5 +71,5 @@ sort __row
 * 5. Database value fixes (lead author, 2026-10-15; see the README)
 do "${code}/helpers/value_fixes.do"
 
-* Sample of estimates: main estimates (default) or all estimates (bw_select_main.do)
+* Sample of estimates: main estimates (default) or all estimates (helpers/select_main.do)
 do "${code}/helpers/select_main.do"

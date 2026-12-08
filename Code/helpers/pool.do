@@ -91,3 +91,30 @@ program define bw_pool, rclass sortpreserve
     return scalar se_model = `se_model'
     return scalar null     = `null'
 end
+
+/*******************************************************************************
+* Program bw_cpool pools one cell of a table with bw_pool. An empty cell is not
+* an error: for error 2000 (no observations) or 2001 (insufficient
+* observations), the program returns r(empty) = 1 and no estimate. Any other
+* error stops the run with the message of bw_pool, so that a fault inside
+* bw_pool always shows in the log.
+*
+* Syntax:  bw_cpool yvar sevar [if] [, null(#)]
+* Returns: the results of bw_pool and r(empty) (0 or 1)
+*******************************************************************************/
+
+capture program drop bw_cpool
+program define bw_cpool, rclass
+    capture bw_pool `0'
+    if inlist(_rc, 2000, 2001) {
+        return scalar empty = 1
+        exit
+    }
+    if _rc {
+        * Run the cell again without capture. Stata then prints the error
+        * message and the do-file stops.
+        bw_pool `0'
+    }
+    return add
+    return scalar empty = 0
+end

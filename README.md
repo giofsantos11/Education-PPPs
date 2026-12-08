@@ -27,10 +27,10 @@ This package contains the data and the code that produce the tables of the paper
 ### Objective
 The paper measures the cost-effectiveness of charter schools and voucher programs relative to public provision. It pools the effect sizes on test scores and the relative cost-effectiveness (RCE) of 68 evaluations. The RCE compares the learning per dollar of a program with the learning per dollar of public schools.
 
-One Python master script runs the package from start to end. The script calls Stata in batch mode for the dataset and the estimates, and then writes the tables with Python.
+One Python master script runs the package from start to end. The script checks the setup and calls Stata in batch mode for the dataset and the estimates. Then it writes the tables with Python. As the last step, it compares the outputs with the paper: every table cell, every caption and note, and 24 numbers that the text cites.
 
 ### Date of Production
-October 2026
+October 2026. The master script and the check step were added in November 2026.
 
 ---
 
@@ -56,6 +56,8 @@ All input files are in `Data/`.
 | `owid_private_primary_share.csv` and its metadata file | The share of primary enrollment in private institutions, by country and year | UNESCO Institute for Statistics, through Our World in Data (downloaded on 2026-10-09) |
 | `row_order.dta` | The row order of the dataset used for the paper (see Section 6) | Project team |
 
+The two workbooks are copies of the project workbooks. The copies do not hold the comments or the names and e-mail addresses of the editors. They also do not hold the links to other files or the storage path of the originals. Each formula that used a link to another file now holds its last value. All cell values and all sheets are the same as in the originals. The package gives the same outputs with the copies and with the originals.
+
 ### Source
 The project team built the database from the evaluation papers. The Database Construction section of the paper describes the search and the extraction. The macro data and the private-share data are public, and the package holds frozen copies.
 
@@ -72,37 +74,97 @@ The project database is available from the authors on request. The data are in a
 ## 3. Instructions for Replicators
 
 ### Prerequisites
-1. Get access to this repository.
-2. Install the software in Section 5.
+1. Get the zip file `Education-PPPs_reproducibility_package.zip`. The private GitHub repository of the project can hold an older version. A clone is this version only if it has the file `Code/helpers/paper_text_values.json`.
+2. Install Stata and Python (Section 5).
 
 ### Running the Package
-**Step 1.** Open a terminal in the project root folder.
+Do these four steps.
 
-**Step 2.** Set the path to your Stata executable.
+**Step 1. Unzip the package.** The zip holds one folder, `Education-PPPs`. You can put this folder in any place.
 
-macOS:
+**Step 2. Install the Python packages.** Open a terminal in the folder `Education-PPPs` and run this command:
+
 ```bash
-export STATA_EXE="/Applications/Stata/StataMP.app/Contents/MacOS/stata-mp"
+python3 -m pip install -r requirements.txt
 ```
 
-Windows (PowerShell):
+On Windows, write `python` in place of `python3`. On Windows, the command `py` also starts Python if `python` is not found.
+
+Some systems do not let pip install into the system Python, for example Homebrew Python on macOS and the Python of many Linux systems. Then pip stops with the message "externally-managed-environment". In that case, make a virtual environment in the folder `Education-PPPs` and use its Python for the install and for Step 4:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python Code/00-Master-run-all.py
+```
+
+On Windows, the two last commands are `.venv\Scripts\python -m pip install -r requirements.txt` and `.venv\Scripts\python Code\00-Master-run-all.py`.
+
+**Step 3. Check the two settings lines.** Open `Code/00-Master-run-all.py`. The settings block is at the top of the file:
+
+```python
+PROJECT_DIR = r""
+STATA_EXE = r""
+```
+
+Usually you change nothing.
+- `PROJECT_DIR` is the folder that holds `Code/` and `Data/`. If it is empty, the script uses the folder above `Code/`.
+- `STATA_EXE` is the full path of the Stata executable. If it is empty, the script uses the environment variable `STATA_EXE` when it is set. Else it searches the usual install folders on macOS, Windows and Linux.
+- The search tests each Stata that it finds with a one-line do-file. It takes the newest version that passes, and Stata/MP before Stata/SE before Stata/BE. Write a path between the quotes only if the script does not find a usable Stata.
+
+**Step 4. Run one command.** Run the master script in a terminal. You can run it from any folder.
+
+macOS and Linux:
+```bash
+python3 /path/to/Education-PPPs/Code/00-Master-run-all.py
+```
+
+Windows (Command Prompt or PowerShell):
 ```powershell
-$env:STATA_EXE="C:\Program Files\Stata19\StataMP-64.exe"
+python C:\path\to\Education-PPPs\Code\00-Master-run-all.py
 ```
 
-**Step 3.** Run the master script.
+Start the script from a terminal. On Windows, a double click on the file also starts it, but the window closes at the end and you cannot read the result.
 
-```bash
-python Code/00-Master-run-all.py
+### What the Master Script Does
+1. The script first does the preflight checks. It checks the Python version, the four Python packages, the input files and the code files. It finds Stata and runs a one-line test in a temporary folder. If one check fails, the script stops before the first step and prints one message.
+2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Tables/Table02.xlsx` and `Temp/headline.csv`, and the logs of the steps. Your own files in `Temp/`, `Tables/` and `logs/` stay. Thus every output comes from the current run.
+3. The script runs the eight steps of Section 6 in order and prints the time of each step. It moves each Stata log to `logs/` and keeps the output of each Python step in `logs/`. It stops at the first error. A pooled cell with no estimates is not an error: the table shows "-" for it.
+4. At the end, the script prints a summary: the time of each step, the folder of the tables and the result of the check.
+
+You can run the script again at any time, and it gives the same outputs.
+
+### The Check Step
+The last step, `8.Check-Tables.py`, does three checks:
+1. **Table cells.** It compares the tables of the run (`Temp/tables.json`) with the values that the paper prints (`Code/helpers/paper_values.json`). It compares the full text of each cell. Thus it finds a change in an estimate, a star, a standard error or a count.
+2. **Workbooks.** It reads each workbook in `Tables/`. It compares the caption, the cells and the note of the workbook with the paper.
+3. **Numbers in the text.** It compares 24 numbers that the text cites but no table prints (`Tables/Text_Numbers.xlsx`) with the text of the paper (`Code/helpers/paper_text_values.json`). Examples are the sample counts, the range of the leave-one-program-out estimates and the weight shares of programs. Each number has a rule. For example, "about 1.7" passes if the value rounds to 1.7.
+
+The script prints one line for each table and each text number. The end of a correct run is:
+
+```text
+      W7  same      Program with the largest student population: package Chile universal vouchers, paper Chile universal vouchers
+      24 of 24 text numbers agree with the paper.
+
+      All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper.
+...
+RESULT: All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 captions, 15 of 15 notes and 24 of 24 text numbers agree with the paper.
 ```
 
-The script does these steps:
-- It runs the Stata do-files in batch mode and moves each log to `logs/`.
-- It runs the Python scripts.
-- It writes the intermediate files to `Temp/`.
-- It writes the tables to `Tables/`.
+If a value differs, the script prints the table, the row, the column, the value of the package and the value of the paper. The master script then reports that the outputs were written but differ from the paper, and ends with exit code 1. The outputs are still in `Tables/`.
 
-The script stops at the first error and names the log that holds the error.
+The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for Tables 2 to 13, Appendix B, Appendix D and the text. For Appendix A, the cells, the caption and the note come from the main-estimates version of 2026-10-16. Revision 2 still prints an older Appendix A that pools all estimates. That older table does not use one main estimate per paper, program, subject and sample type, so the package does not reproduce it.
+
+### Logs
+**Warning: the Stata logs in `logs/` hold the serial number of your Stata license. Do not publish the folder `logs/`.** The zip file does not hold a `logs/` folder.
+
+### Troubleshooting
+- If the script prints "Stata was not found", write the full path of the Stata executable in the `STATA_EXE` line. The message gives the line number. Two examples are `/Applications/Stata/StataMP.app/Contents/MacOS/stata-mp` (macOS) and `C:\Program Files\Stata19\StataMP-64.exe` (Windows).
+- The script can stop with "This package needs Stata 16 or later" or "No Stata that the search found can run the package". Then write the path of a newer Stata in the `STATA_EXE` line.
+- If the script prints "These Python packages are missing or too old", run the `pip` command that the message prints. The command uses the same Python that runs the master script. If pip stops with "externally-managed-environment", use the virtual environment of Step 2.
+- If the script prints "Stata stopped with an error in ...", read the last lines of the Stata log in the message. The full log is in `logs/` and has the name of the do-file, for example `logs/3.Pooled-Estimates.log`. The output of each Python step is in `logs/` too, for example `logs/7.Write-Tables.log`.
+- If the script prints "The file ... cannot be removed", a table or a dataset is open in Excel or Stata. Close it and run the script again.
+- If the script prints "The folder ... cannot be made", the package folder is read-only. Copy the folder `Education-PPPs` to a place where you can write.
 
 ---
 
@@ -116,7 +178,7 @@ The script stops at the first error and names the log that holds the error.
 
 ### Outputs Generated by This Package
 
-`7.Write-Tables.py` writes every file in the table below to `Tables/`. The third column gives the script that makes the estimates.
+`7.Write-Tables.py` writes every file in the table below to `Tables/`. The third column gives the script that makes the estimates. `8.Check-Tables.py` then compares each output with the paper (Section 3).
 
 | Exhibit | Output Filename | Estimates from | Content |
 |---|---|---|---|
@@ -135,12 +197,15 @@ The script stops at the first error and names the log that holds the error.
 | Appendix A | `AppendixA.xlsx` | `3.Pooled-Estimates.do` | Effect sizes by country and program |
 | Appendix B | `AppendixB.xlsx` | `3.Pooled-Estimates.do` | RCE by country and program |
 | Appendix D | `AppendixD.xlsx` | `2.Private-Share.py` | Share of private provision by country |
+| Text | `Text_Numbers.xlsx` | `3.Pooled-Estimates.do`, `5.Sensitivity.do`, `6.Student-Weights.do` | 24 numbers that the text cites and no table prints |
 
-Each file holds the caption, the table and the note of the paper. Each cell holds the printed lines of the cell, for example the estimate with its stars, the standard error, and the numbers of estimates (Ne) and papers (Np).
+Each table file holds the caption, the table and the note of the paper. Each cell holds the printed lines of the cell. Examples are the estimate with its stars, the standard error, and the numbers of estimates (Ne) and papers (Np). `7.Write-Tables.py` also writes all tables to `Temp/tables.json` and the text numbers to `Temp/text_numbers.json` for the check step.
 
 The package does not produce these exhibits:
 - Table 1 and Appendix C describe the programs in words.
-- Figures 1 to 4 are not part of this package.
+- Figures 1 to 4 are not part of this package. `Temp/leave_one_out.csv` holds the estimates that Figure 4 shows, but the package draws no chart.
+
+The text also cites numbers that need data outside the package, for example the results of the literature search. The package does not produce these numbers.
 
 ---
 
@@ -148,31 +213,28 @@ The package does not produce these exhibits:
 
 ### Computational Requirements
 
-- Operating system: macOS 26 (tested). The master script also sets the batch flag for Windows.
+- Operating system: macOS 26 (tested). The master script also has the Stata search and the batch flag for Windows and Linux, but these systems were not tested.
 - Internet access: not required.
 - Storage: about 3 MB, with the outputs.
 
 ### Software Requirements
 
-- **Stata 19** (Stata/MP 19.0 tested). The package uses only official Stata commands. Stata 16 or later is necessary for the `meta` command.
+- **Stata 16 or later.** The package uses only official Stata commands. The `meta` command needs Stata 16 or later, and the preflight checks the version.
+  - The exact match with the paper was tested only with Stata/MP 19.0. After a sort, the order of tied rows can depend on the Stata version (see `Setup.do`). With an older Stata, the check step shows any difference.
   - The option to download the current WDI series (Section 6) needs the Stata package `wbopendata`.
-- **Python 3.9 or later** (3.12 tested).
+- **Python 3.9 or later.** The full run was tested with Python 3.12.
 
 **Python Packages**
-- pandas (2.2.3 tested)
-- numpy (1.26.4 tested)
-- scipy (1.13.1 tested)
-- openpyxl (3.1.5 tested)
+- pandas 2.0 or later (2.2.3 tested)
+- numpy 1.24 or later (1.26.4 tested)
+- scipy 1.10 or later (1.13.1 tested)
+- openpyxl 3.1 or later (3.1.5 tested)
 
-Install them with:
-
-```bash
-pip install -r requirements.txt
-```
+`requirements.txt` lists these packages. Section 3 gives the install command.
 
 ### Runtime
 
-- The full run takes less than one minute on a laptop (16 seconds on the test machine).
+- The full run takes less than one minute on a laptop (about 15 seconds on the test machine, with the preflight).
 - Memory use is small.
 
 ---
@@ -181,37 +243,42 @@ pip install -r requirements.txt
 
 ### Master Script
 
-- **`00-Master-run-all.py`** sets the project root, runs the Stata do-files in batch mode, checks each log for an error, and runs the Python scripts.
+- `00-Master-run-all.py` runs the package from start to end. The settings block at the top holds the two settings `PROJECT_DIR` and `STATA_EXE`. The script finds Stata, does the preflight checks and removes the outputs of an earlier run. Then it runs the eight steps below in order. It runs each Stata do-file in batch mode, checks the log for an error and moves the log to `logs/`.
 
 ### Setup Files
 
-- **`Setup.do`** defines the project folders from one root path. Every do-file runs it first, so no file path needs an edit.
-- **`Paths.py`** defines the same folders for the Python scripts.
+- `Setup.do` defines the project folders from one root path. Every do-file runs it first, so no file path needs an edit.
+- `Paths.py` defines the same folders for the Python scripts.
 
 ### Data Preparation
 
-- **`1.Build-Dataset.do`** builds the analysis dataset `Temp/Test Scores.dta` from the project database. It harmonizes the identifiers and the categories, merges the paper metadata and the costs, converts the costs to 2017 PPP dollars, and computes the RCE.
-- **`2.Private-Share.py`** gives each country and each estimate the share of primary enrollment in private institutions in 2019 (the last year before COVID-19), and the group of that share.
+- `1.Build-Dataset.do` builds the analysis dataset `Temp/Test Scores.dta` from the project database. It harmonizes the identifiers and the categories, and merges the paper metadata and the costs. Then it converts the costs to 2017 PPP dollars and computes the RCE.
+- `2.Private-Share.py` finds the share of primary enrollment in private institutions in 2019, the last year before COVID-19. It writes the share and its group for each country and for each estimate.
 
 ### Estimation
 
-- **`3.Pooled-Estimates.do`** selects one main estimate per paper, program, subject and sample type, and pools the estimates by each grouping of the paper.
-- **`4.Cluster-Robust-SE.do`** compares the baseline standard error with the standard error clustered by paper (Table 9).
-- **`5.Sensitivity.do`** repeats the pooled RCE for other values of δ and for PPP overhead loads (Tables 10 and 11).
-- **`6.Student-Weights.do`** pools the RCE with weights for the number of students in each program (Tables 6, 12 and 13).
+- `3.Pooled-Estimates.do` selects one main estimate per paper, program, subject and sample type, and pools the estimates by each grouping of the paper. It writes the list of main estimates to `Temp/main_selection.csv`.
+- `4.Cluster-Robust-SE.do` compares the baseline standard error with the standard error clustered by paper (Table 9).
+- `5.Sensitivity.do` repeats the pooled RCE for other values of δ and for PPP overhead loads (Tables 10 and 11). It also drops one program at a time from the RCE sample (`Temp/leave_one_out.csv`).
+- `6.Student-Weights.do` pools the RCE with weights for the number of students in each program (Tables 6, 12 and 13). It also writes the weight share of each program (`Temp/program_weights.csv`). It also counts the main RCE estimates and papers in each country (`Temp/private_share_counts.csv`).
+
+### Tables and Check
+
+- `7.Write-Tables.py` writes the tables and the text numbers of Section 4 to `Tables/`, `Temp/tables.json` and `Temp/text_numbers.json`.
+- `8.Check-Tables.py` does the three checks of Section 3. It prints one line per table and per text number, and a total line. It returns exit code 1 if a value differs. You can also run it alone: `python3 Code/8.Check-Tables.py`.
 
 ### Helper Files (`Code/helpers/`)
 
-- **`pool.do`** is the pooling program. The weight is the random-effects weight 1/(SE² + τ²), divided by the number of estimates that the paper and program contribute to the cell. τ² is the REML estimate of the cell. The standard error is clustered by paper. The RCE tests θ = 1 (parity with public provision), and the effect sizes test θ = 0.
-- **`costs.do`** sets the government cost of each program.
-- **`select_main.do`** applies the rules that select the main estimates. The rules use the design of each estimate, and never its value or its p-value.
-- **`value_fixes.do`** corrects database values that do not match the papers. Each fix cites the table of the paper.
-- **`table_generator.do`** writes the pooled estimates by group to the two workbooks in `Temp/`.
-- **`table_specs.json`** and **`table_text.json`** hold the rows, captions and notes of the tables.
-
-### Tables
-
-- **`7.Write-Tables.py`** writes the tables of Section 4.
+- `pool.do` holds the pooling programs.
+  - `bw_pool` pools the estimates. The weight is the random-effects weight 1/(SE² + τ²), divided by the number of estimates that the paper and program contribute to the cell. τ² is the REML estimate of the cell. The standard error is clustered by paper. The RCE tests θ = 1 (parity with public provision), and the effect sizes test θ = 0.
+  - `bw_cpool` pools one cell of a table with `bw_pool`. It skips a cell with no estimates and stops the run for any other error.
+- `costs.do` sets the government cost of each program.
+- `select_main.do` applies the rules that select the main estimates. The rules use the design of each estimate, and never its value or its p-value.
+- `value_fixes.do` corrects database values that do not match the papers. Each fix cites the table of the paper.
+- `table_generator.do` writes the pooled estimates by group to the two workbooks in `Temp/`.
+- `table_specs.json` and `table_text.json` hold the rows, captions and notes of the tables.
+- `paper_values.json` holds the 849 table cells, the 15 captions and the 15 notes as the paper prints them. Its `source` entry names the version of the paper for each table (Section 3).
+- `paper_text_values.json` holds the 24 text numbers: the sentence of the paper, the value and the rule of each number.
 
 ### Two Notes on Exact Reproduction
 
@@ -222,34 +289,37 @@ pip install -r requirements.txt
 
 ## 7. Folder Structure
 
+The zip file holds `README.md`, `requirements.txt`, `Code/` and `Data/`. The master script makes `Temp/`, `Tables/` and `logs/` when it runs.
+
 ```text
-Code/
-  ├─ 00-Master-run-all.py
-  ├─ Paths.py
-  ├─ Setup.do
-  ├─ 1.Build-Dataset.do
-  ├─ 2.Private-Share.py
-  ├─ 3.Pooled-Estimates.do
-  ├─ 4.Cluster-Robust-SE.do
-  ├─ 5.Sensitivity.do
-  ├─ 6.Student-Weights.do
-  ├─ 7.Write-Tables.py
-  └─ helpers/
-      ├─ costs.do
-      ├─ pool.do
-      ├─ select_main.do
-      ├─ table_generator.do
-      ├─ value_fixes.do
-      ├─ table_specs.json
-      └─ table_text.json
-Data/
-  └─ Input files (Section 2)
-Tables/
-  └─ Generated tables
-Temp/
-  └─ Intermediate datasets, workbooks and CSV files
-logs/
-  └─ Stata logs
-README.md
-requirements.txt
+Education-PPPs/
+  ├─ README.md
+  ├─ requirements.txt
+  ├─ Code/
+  │   ├─ 00-Master-run-all.py
+  │   ├─ Paths.py
+  │   ├─ Setup.do
+  │   ├─ 1.Build-Dataset.do
+  │   ├─ 2.Private-Share.py
+  │   ├─ 3.Pooled-Estimates.do
+  │   ├─ 4.Cluster-Robust-SE.do
+  │   ├─ 5.Sensitivity.do
+  │   ├─ 6.Student-Weights.do
+  │   ├─ 7.Write-Tables.py
+  │   ├─ 8.Check-Tables.py
+  │   └─ helpers/
+  │       ├─ costs.do
+  │       ├─ pool.do
+  │       ├─ select_main.do
+  │       ├─ table_generator.do
+  │       ├─ value_fixes.do
+  │       ├─ table_specs.json
+  │       ├─ table_text.json
+  │       ├─ paper_values.json
+  │       └─ paper_text_values.json
+  ├─ Data/
+  │   └─ Input files (Section 2)
+  ├─ Temp/      (made by the run) intermediate datasets, workbooks, CSV and JSON files
+  ├─ Tables/    (made by the run) the tables and the text numbers of Section 4
+  └─ logs/      (made by the run) the log of each step
 ```

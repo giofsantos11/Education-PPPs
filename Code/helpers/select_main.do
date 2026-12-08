@@ -27,7 +27,7 @@
 
 assert inlist("${bw_sample}", "main", "all")
 
-* __row (the row order of Test Scores.dta) comes from bw_costs.do
+* __row (the row order of Test Scores.dta) comes from helpers/costs.do
 confirm variable __row
 
 *-------------------------------------------------------------------------------
@@ -125,10 +125,10 @@ bysort PaperID Programname Sampletype __subj (__row): keep if _n == 1
 if "${bw_write_log}" == "1" {
     preserve
     gen str20 estimand_kept = cond(__unit_itt == 1, "ITT", "per participant")
-    keep PaperID Programname Sampletype __subj estimand_kept __k __n_added Yearlevel ///
+    keep PaperID Programname countrycode Sampletype __subj estimand_kept __k __n_added Yearlevel ///
         EffectsizeinSD SEstd relcost relcost_se
     rename (__subj __k __n_added) (subject rows_averaged values_from_papers)
-    order PaperID Programname Sampletype subject estimand_kept rows_averaged values_from_papers
+    order PaperID Programname countrycode Sampletype subject estimand_kept rows_averaged values_from_papers
     sort PaperID Programname Sampletype subject
     export delimited using "${temp}/main_selection.csv", replace
     restore

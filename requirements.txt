@@ -1,3 +1,10 @@
+# Python packages of the package. Install them in the folder Education-PPPs with:
+#     python3 -m pip install -r requirements.txt     (macOS and Linux)
+#     python -m pip install -r requirements.txt      (Windows)
+# README Section 3 shows a virtual environment for a system Python that pip
+# cannot change. Tested with pandas 2.2.3, numpy 1.26.4, scipy 1.13.1 and
+# openpyxl 3.1.5 (Python 3.12). The master script checks these lowest
+# versions before it starts.
 pandas>=2.0
 numpy>=1.24
 scipy>=1.10
