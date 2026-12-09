@@ -316,7 +316,7 @@
       "candidates": [
        "Published - Econ"
       ],
-      "label": "Published: Econ",
+      "label": "Published - Econ",
       "label_from_match": false,
       "omit_if_missing": false
      },
@@ -324,7 +324,7 @@
       "candidates": [
        "Published - No Econ"
       ],
-      "label": "Published: Non-Econ",
+      "label": "Published - No Econ",
       "label_from_match": false,
       "omit_if_missing": false
      }
@@ -402,7 +402,7 @@
       "candidates": [
        "Published - Econ"
       ],
-      "label": "Published: Econ",
+      "label": "Published - Econ",
       "label_from_match": false,
       "omit_if_missing": true
      },
@@ -410,7 +410,7 @@
       "candidates": [
        "Published - No Econ"
       ],
-      "label": "Published: Non-Econ",
+      "label": "Published - No Econ",
       "label_from_match": false,
       "omit_if_missing": true
      }

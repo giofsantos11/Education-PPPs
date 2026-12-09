@@ -196,14 +196,14 @@
    ],
    [
     "",
-    "Published: Econ",
+    "Published - Econ",
     "2.20***\n(0.31)\nN_e=31, N_p=16",
     "2.10***\n(0.33)\nN_e=15, N_p=14",
     "2.39***\n(0.37)\nN_e=15, N_p=14"
    ],
    [
     "",
-    "Published: Non-Econ",
+    "Published - No Econ",
     "1.12\n(0.28)\nN_e=19, N_p=10",
     "1.24\n(0.22)\nN_e=9, N_p=9",
     "1.05\n(0.36)\nN_e=9, N_p=9"
@@ -240,14 +240,14 @@
    ],
    [
     "",
-    "Published: Econ",
+    "Published - Econ",
     "0.14***\n(0.03)\nN_e=47, N_p=26",
     "0.13***\n(0.03)\nN_e=21, N_p=20",
     "0.15***\n(0.03)\nN_e=23, N_p=22"
    ],
    [
     "",
-    "Published: Non-Econ",
+    "Published - No Econ",
     "0.00\n(0.04)\nN_e=36, N_p=21",
     "0.02\n(0.03)\nN_e=16, N_p=16",
     "-0.02\n(0.05)\nN_e=17, N_p=17"
