@@ -68,16 +68,29 @@ CODE_FILES = [
 # The outputs (helpers/output_files.json): tables in Output/Tables, figures in
 # Output/Figures and the text numbers in Output/.
 OUTPUT_FOLDERS = ["Output", "Output/Tables", "Output/Figures"]
-_NAMES = json.loads((THIS_FILE.parent / "helpers" / "output_files.json").read_text(encoding="utf-8"))
-TABLE_FILES = ["Output/Tables/" + name for name in _NAMES["tables"].values()]
-FIGURE_FILES = ["Output/Figures/" + name for name in _NAMES["figures"].values()]
+try:
+    _NAMES = json.loads((THIS_FILE.parent / "helpers" / "output_files.json").read_text(encoding="utf-8"))
+    TABLE_FILES = ["Output/Tables/" + name for name in _NAMES["tables"].values()]
+    FIGURE_FILES = ["Output/Figures/" + name for name in _NAMES["figures"].values()]
+    TEXT_FILE = "Output/" + _NAMES["text_numbers"]
+except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+    print("\nSTOPPED: The file Code/helpers/output_files.json is missing or cannot be read (" + str(e) + ").\n"
+          "Unzip the package again, or copy the files from the original package.", file=sys.stderr, flush=True)
+    sys.exit(1)
 FIGURE_STATA = [f for f in FIGURE_FILES if f.split("/")[-1].startswith(("Figure3_", "Figure4_"))]
 FIGURE_PYTHON = [f for f in FIGURE_FILES if f not in FIGURE_STATA]
-TEXT_FILE = "Output/" + _NAMES["text_numbers"]
+
+# LEGACY_OUTPUTS holds the output names of the previous version and the log of
+# its Figure 3 step. The clean-up removes these files, so that a folder with the
+# previous version keeps no old outputs.
+LEGACY_OUTPUTS = ([f"Output/Tables/Table{n:02d}.xlsx" for n in range(2, 14)]
+                  + [f"Output/Tables/Appendix{a}.xlsx" for a in "ABD"]
+                  + ["Output/Tables/Text_Numbers.xlsx", "Output/Figures/Figure_3.png", "logs/8.Figure-3.log"])
 
 # (kind, file, what the step does, files that the step writes). The master
 # deletes these files before the run and checks after each step that the
-# step wrote them. It deletes no other file.
+# step wrote them. It also deletes the logs of the steps and the files in
+# LEGACY_OUTPUTS. It deletes no other file.
 FILES = [
     ("stata", "1.Build-Dataset.do", "build the analysis dataset", ["Temp/Test Scores.dta"]),
     ("python", "2.Private-Share.py", "share of private provision by country and estimate",
@@ -336,7 +349,8 @@ def clean_outputs(root):
     """Remove the outputs of an earlier run, so that every output comes from this run.
 
     The function removes only the files that the steps write (FILES) and the
-    logs of the steps. Other files in Temp/, Output/ and Logs/ stay.
+    logs of the steps. It also removes the outputs with the names of the previous
+    version (LEGACY_OUTPUTS). Other files in Temp/, Output/ and Logs/ stay.
     """
     for folder in ["Temp"] + OUTPUT_FOLDERS + ["Logs"]:
         try:
@@ -344,7 +358,7 @@ def clean_outputs(root):
         except OSError as e:
             raise Stop(f"The folder {root / folder} cannot be made ({e.strerror}).\n"
                        "The package folder must be writable. Copy the package to a folder where you can write.")
-    targets = [root / o for step in FILES for o in step[3]]
+    targets = [root / o for step in FILES for o in step[3]] + [root / o for o in LEGACY_OUTPUTS]
     for step in FILES:
         stem = Path(step[1]).stem
         targets += [root / "Logs" / (stem + ".log"), root / "Code" / (stem + ".log"),
@@ -450,7 +464,9 @@ def main():
                 code, lines, log = run_python(root, env, name)
                 if kind == "check":
                     check_line = next((l for l in reversed(lines) if l.startswith((PASS_LINE, FAIL_LINE))), "")
-                    if code == 1:
+                    # Exit code 1 with the line of differences means that an output
+                    # differs from the paper. Any other failure is an error of the check.
+                    if code == 1 and check_line.startswith(FAIL_LINE):
                         times.append((step_name, time.time() - t0))
                         say()
                         say("RESULT: the outputs were written to " + str(root / "Output") + ",")
