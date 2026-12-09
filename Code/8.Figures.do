@@ -21,7 +21,8 @@
 *           (5.Sensitivity.do).
 *
 * Inputs:  Temp/Test Scores.dta, Temp/main_selection.csv, Temp/leave_one_out.csv
-* Outputs: Output/Figures (the PNG files; names as in helpers/output_files.json),
+* Outputs: Output/Figures (the PNG files; the graph export lines hold the names,
+*          which must match helpers/output_files.json),
 *          Temp/figure3_data.csv (the points of Figure 3)
 *******************************************************************************/
 
@@ -239,17 +240,19 @@ forvalues i = 1/`n' {
 }
 label values order prog
 
+* The program names use a small text size, so that the rows do not touch.
 twoway (rspike lci_95 uci_95 order, horizontal lcolor("`c_line'") lwidth(medthick)) ///
        (scatter order theta, msymbol(O) mcolor("`c_line'") msize(medium)), ///
        xline(1, lcolor(black) lpattern(solid) lwidth(thick)) ///
        xline(`full_theta', lcolor("`c_ref'") lpattern(dash) lwidth(thick)) ///
        xline(`full_lci_95' `full_uci_95', lcolor("`c_ref'") lpattern(shortdash) lwidth(medium)) ///
-       yscale(reverse range(0.6 `=`n' + 0.4')) ylabel(1(1)`n', valuelabel angle(0) labsize(small) nogrid) ytitle("") ///
+       yscale(reverse range(0.6 `=`n' + 0.4')) ylabel(1(1)`n', valuelabel angle(0) labsize(vsmall) nogrid) ytitle("") ///
        xlabel(1(0.2)2.2, format(%3.1f) labsize(medsmall) grid glcolor(gs14) glpattern(dash)) xscale(range(0.82 2.27)) ///
        xtitle("Pooled RCE (program excluded), 95% cluster-robust CI", size(medsmall)) ///
        title("Leave-one-program-out robustness", size(medlarge) color(black)) ///
        subtitle("Solid line = parity (RCE = 1); dashed = full-sample pooled RCE; short-dashed = full-sample 95% CI", size(small)) ///
-       legend(off) graphregion(color(white)) plotregion(color(white)) xsize(16) ysize(9)
+       legend(off) graphregion(color(white)) plotregion(color(white)) xsize(16) ysize(9) ///
+       scheme(s2color)
 graph export "${figures}/Figure4_Leave-One-Program-Out.png", width(4000) replace
 
 display "Figures 3 and 4 saved in ${figures}"
