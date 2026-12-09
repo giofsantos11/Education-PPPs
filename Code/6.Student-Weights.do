@@ -14,9 +14,9 @@
 *           (Temp/private_share.csv; the shares come from 2.Private-Share.py).
 * The effective number of programs is the inverse of the sum of squared
 * program weight shares.
-* The file also writes two inputs for the text of the paper:
+* The file also writes two files for reference:
 * - Temp/program_weights.csv: the share of each program in weights (a) and
-*   (b), in the voucher cell and in the cell of all programs (Section 6.5).
+*   (b), in the voucher cell and in the cell of all programs.
 * - Temp/private_share_counts.csv: the main RCE estimates and papers in each
 *   country, with the group of the private share.
 *******************************************************************************/
@@ -304,7 +304,7 @@ list grp subgrp theta se p nest npap nprog ncty small_cell if subject == "All su
     noobs abbreviate(12)
 
 *-------------------------------------------------------------------------------
-* Weight shares by program (text of Section 6.5)
+* Weight shares by program
 *-------------------------------------------------------------------------------
 * The two blocks below run after all cells. Their sorts then cannot change
 * the order of tied rows in the cells above.

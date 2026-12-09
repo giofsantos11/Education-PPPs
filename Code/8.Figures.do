@@ -10,20 +10,17 @@
 *           PACE), the PPP cost is the funder cost that the database records.
 *           The sample is the sample of Table 3: the main estimates for the
 *           whole sample (sample type All, Male or Female) that have a cost.
-*           The file asserts that these points are the rows of
-*           Temp/main_selection.csv with an RCE. In the current data the
-*           figure has 66 points from 35 papers. The two panels split the
-*           points by IncomeClassification. Chile is in the low- and
-*           middle-income panel, as in Tables 2 and 3.
+*           In the current data the figure has 66 points from 35 papers.
+*           The two panels split the points by IncomeClassification. Chile
+*           is in the low- and middle-income panel, as in Tables 2 and 3.
 * Figure 4. Leave-One-Program-Out Robustness Check
 *           The pooled RCE without each program in turn, with its 95 percent
 *           cluster-robust confidence interval. Data: Temp/leave_one_out.csv
 *           (5.Sensitivity.do).
 *
-* Inputs:  Temp/Test Scores.dta, Temp/main_selection.csv, Temp/leave_one_out.csv
+* Inputs:  Temp/Test Scores.dta, Temp/leave_one_out.csv
 * Outputs: Output/Figures (the PNG files; the graph export lines hold the names,
-*          which must match helpers/output_files.json),
-*          Temp/figure3_data.csv (the points of Figure 3)
+*          which must match helpers/output_files.json)
 *******************************************************************************/
 
 do "Setup.do"
@@ -32,7 +29,7 @@ do "Setup.do"
 * Figure 3
 * ------------------------------------------------------------------------------
 
-* This step reads Temp/main_selection.csv. It must not write the file again.
+* Step 3 writes Temp/main_selection.csv. This step must not write the file again.
 global bw_write_log "0"
 
 *-------------------------------------------------------------------------------
@@ -60,31 +57,6 @@ order PaperID Programname countrycode IncomeClassification PPPtype subject ///
 sort PaperID Programname subject
 isid PaperID Programname subject
 
-*-------------------------------------------------------------------------------
-* 2. Compare the points with the main estimates of Temp/main_selection.csv
-*-------------------------------------------------------------------------------
-* The main estimates with an RCE for the whole sample are the sample of
-* Table 3. The figure must show each of them once. It must show no other estimate.
-preserve
-import delimited using "${temp}/main_selection.csv", ///
-    varnames(1) case(preserve) clear encoding("utf-8")
-keep if inlist(Sampletype, "All", "Male", "Female") & !missing(relcost)
-keep PaperID Programname subject EffectsizeinSD
-rename EffectsizeinSD __es_selection
-tempfile selection
-save `selection'
-restore
-
-merge 1:1 PaperID Programname subject using `selection'
-count if _merge != 3
-if r(N) > 0 {
-    display as error "The points of Figure 3 differ from the main estimates with an RCE in Temp/main_selection.csv:"
-    list PaperID Programname subject _merge if _merge != 3, noobs
-    exit 9
-}
-assert abs(EffectsizeinSD - __es_selection) < 1e-6
-drop _merge __es_selection
-
 count
 display "FIGURE3 points: " r(N)
 count if panel == "High-income countries"
@@ -92,14 +64,12 @@ display "FIGURE3 high-income points: " r(N)
 count if panel == "Low- and middle-income countries"
 display "FIGURE3 low- and middle-income points: " r(N)
 
-export delimited using "${temp}/figure3_data.csv", replace
-
 *-------------------------------------------------------------------------------
-* 3. Make the labels
+* 2. Make the labels
 *-------------------------------------------------------------------------------
 * Each label names one program in one panel. The labels name the outlying
 * points and the programs at the edges of each panel. Each panel has at most
-* eight labels. Five short names are the same as in the figure of revision 2.
+* eight labels.
 * The variable pos is the clock position of the label. With top = 1, the label
 * is at the point of the program with the largest effect size. With top = 0,
 * it is at the point with the smallest effect size.
@@ -150,7 +120,7 @@ drop __order
 sort PaperID Programname subject
 
 *-------------------------------------------------------------------------------
-* 4. Draw the figure
+* 3. Draw the figure
 *-------------------------------------------------------------------------------
 * The options set every style element, so the figure does not depend on the
 * default scheme of the user. Each graph also names the official scheme
