@@ -1,7 +1,8 @@
 """7.Write-Tables.py: write the tables of the paper.
 
 Reads the estimation outputs in Temp/ and writes each table of the paper to
-Output/Tables/, one Excel file per table, in the layout that the paper prints:
+Output/Tables/, one Excel file per table (file names in
+helpers/output_files.json), in the layout that the paper prints:
 caption, header, rows and note. Each cell holds the lines of the printed cell
 (for example the estimate with its stars, the SE in parentheses, and the
 numbers of estimates and papers).
@@ -11,7 +12,7 @@ in helpers/table_specs.json. Tables 6 and 9 to 13 and Appendix D are built
 from the CSV files of steps 2 and 4 to 6. Captions and notes are in
 helpers/table_text.json.
 
-The script also writes Output/Tables/Text_Numbers.xlsx and Temp/text_numbers.json:
+The script also writes Output/Text_Numbers.xlsx and Temp/text_numbers.json:
 the numbers that the text of the paper cites and that no table prints (the
 sample counts, the leave-one-program-out range and the weight shares of
 programs). 9.Check-Tables.py compares them with the paper.
@@ -30,7 +31,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, Side
 from scipy import stats
 
-from Paths import CODE_DIR, TABLE_DIR, TEMP_DIR
+from Paths import CODE_DIR, TABLE_DIR, TABLE_FILES, TEMP_DIR, TEXT_NUMBERS_FILE
 
 SPECS = json.loads((CODE_DIR / "helpers" / "table_specs.json").read_text(encoding="utf-8"))
 TEXT = json.loads((CODE_DIR / "helpers" / "table_text.json").read_text(encoding="utf-8"))
@@ -357,9 +358,7 @@ def write_xlsx(key, rows, path):
 
 
 def file_name(key):
-    if key.startswith("Table"):
-        return f"Table{int(key.split()[1]):02d}.xlsx"
-    return key.replace(" ", "") + ".xlsx"
+    return TABLE_FILES[key]
 
 
 def build_all():
@@ -378,6 +377,6 @@ if __name__ == "__main__":
     (TEMP_DIR / "tables.json").write_text(json.dumps({k: tables[k] for k in order}, ensure_ascii=False, indent=1),
                                           encoding="utf-8")
     numbers = text_numbers()
-    write_text_numbers(numbers, TABLE_DIR / "Text_Numbers.xlsx")
+    write_text_numbers(numbers, TEXT_NUMBERS_FILE)
     (TEMP_DIR / "text_numbers.json").write_text(json.dumps(numbers, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Text numbers -> Output/Tables/Text_Numbers.xlsx ({len(numbers)} numbers)")
+    print(f"Text numbers -> Output/{TEXT_NUMBERS_FILE.name} ({len(numbers)} numbers)")

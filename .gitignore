@@ -2,7 +2,7 @@
 # The Stata logs hold the license serial, so git must not
 # track them. Git tracks Output/.
 Temp/
-logs/
+Logs/
 *.log
 
 # Python and system files

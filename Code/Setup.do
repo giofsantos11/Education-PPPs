@@ -28,14 +28,12 @@ global dir    "`repro'"
 global code   "${dir}/Code"
 global data   "${dir}/Data"
 global temp   "${dir}/Temp"
-global logs   "${dir}/logs"
-global output "${dir}/Output"
-global tables "${output}/Tables"
+global output  "${dir}/Output"
+global tables  "${output}/Tables"
 global figures "${output}/Figures"
+global logs    "${dir}/Logs"
 
-* Stata mkdir makes no parent folders, so the loop makes Output before
-* Tables and Figures.
-foreach f in temp logs output tables figures {
+foreach f in temp output tables figures logs {
     capture mkdir "${`f'}"
 }
 
