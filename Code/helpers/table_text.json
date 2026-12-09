@@ -33,7 +33,7 @@
  },
  "Table 10": {
   "caption": "Table 10. Sensitivity of Pooled RCE to the Public Sector Learning Benchmark δ",
-  "note": "Note: HIC = High-income country."
+  "note": "Note: HIC = High-income country. Each cell reports the pooled θ with its standard error, clustered by paper, in parentheses. Estimates are the main estimates, and each estimate has the random-effects weight divided by the number of estimates that its paper contributes. Costs are government costs per pupil, except for three programs whose cost data are funder or school costs (Appendix B). δ = 0.25 is the preferred specification."
  },
  "Table 11": {
   "caption": "Table 11. Sensitivity of Pooled RCE to PPP-side Overhead Loads, at δ = 0.25",
