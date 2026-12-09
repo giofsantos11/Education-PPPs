@@ -3,7 +3,7 @@
 #     python -m pip install -r requirements.txt      (Windows)
 # README Section 3 shows a virtual environment for a system Python that pip
 # cannot change. Tested with pandas 2.2.3, numpy 1.26.4, scipy 1.13.1 and
-# openpyxl 3.1.5 (Python 3.12); matplotlib (Figure 1) was tested with 3.9.2.
+# openpyxl 3.1.5 (Python 3.12). The tests of Figure 1 used matplotlib 3.9.2 and 3.10.0.
 # The master script checks these lowest versions before it starts.
 pandas>=2.0
 numpy>=1.24

@@ -30,7 +30,7 @@ The paper measures the cost-effectiveness of charter schools and voucher program
 One Python master script runs the package from start to end. The script checks the setup and calls Stata in batch mode for the dataset and the estimates. Then it writes the tables with Python and draws the figures with Stata and Python. All outputs go to the folder `Output/`: the tables to `Output/Tables/` and the figures to `Output/Figures/`, with file names that start with the exhibit number of the manuscript. As the last step, it compares the outputs with the paper: every table cell, every caption and note, and 24 numbers that the text cites. It also checks that every figure was written and compares the 66 points of Figure 3 with the reference points of the package.
 
 ### Date of Production
-October 2026
+October 2026. The authors added the master script and the check step in November 2026. In December 2026, they added the figure steps, a fix for runs on Windows and the descriptive names of the outputs.
 
 ---
 
@@ -67,14 +67,14 @@ The project team built the database from the evaluation papers. The Database Con
 - [ ] I certify that the author(s) of the manuscript have documented permission to redistribute/publish the data contained within this replication package. Appropriate permission are documented in the LICENSE.txt file.
 
 **Data Access Note:**
-The project database is available from the authors on request. 
+The project database is available from the authors on request. The data are in a private GitHub repository for authorized replicators.
 
 ---
 
 ## 3. Instructions for Replicators
 
 ### Prerequisites
-1. Get the zip file `Education-PPPs_reproducibility_package.zip`. The GitHub repository of the project can hold an older version. A clone is this version only if it has the file `Code/helpers/paper_text_values.json`.
+1. Get the zip file `Education-PPPs_reproducibility_package.zip`. The private GitHub repository of the project can hold an older version. A clone is this version only if it has the file `Code/helpers/output_files.json`.
 2. Install Stata and Python (Section 5).
 
 ### Running the Package
@@ -127,8 +127,8 @@ python C:\path\to\Education-PPPs\Code\00-Master-run-all.py
 Start the script from a terminal. On Windows, a double click on the file also starts it, but the window closes at the end and you cannot read the result.
 
 ### What the Master Script Does
-1. The script first does the preflight checks. It checks the Python version, the four Python packages, the input files and the code files. It finds Stata and runs a one-line test in a temporary folder. If one check fails, the script stops before the first step and prints one message.
-2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Output/Tables/Table2_Effect-Sizes-on-Test-Scores.xlsx` and `Temp/headline.csv`, and the logs of the steps. Your own files in `Temp/`, `Output/` and `Logs/` stay. Thus every output comes from the current run.
+1. The script first does the preflight checks. It checks the Python version, the five Python packages, the input files and the code files. It finds Stata and runs a one-line test in a temporary folder. If one check fails, the script stops before the first step and prints one message.
+2. The script removes the outputs of an earlier run. It removes only the files that the steps write, for example `Output/Tables/Table2_Effect-Sizes-on-Test-Scores.xlsx` and `Temp/headline.csv`, and the logs of the steps. It also removes the outputs with the names of the previous version, for example `Output/Tables/Table02.xlsx`. Your own files in `Temp/`, `Output/` and `Logs/` stay. Thus every output comes from the current run.
 3. The script runs the nine steps of Section 6 in order and prints the time of each step. It moves each Stata log to `Logs/` and keeps the output of each Python step in `Logs/`. It stops at the first error. A pooled cell with no estimates is not an error: the table shows "-" for it.
 4. At the end, the script prints a summary: the time of each step, the folders of the tables and the figures and the result of the check.
 
@@ -158,7 +158,9 @@ RESULT: All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 ca
 
 If a value differs, the script prints the table, the row, the column, the value of the package and the value of the paper. If a point of Figure 3 differs, it prints the point and its reference values. The master script then reports that the outputs were written but differ from the paper, and ends with exit code 1. The outputs are still in `Output/`.
 
-The paper values come from the October 2026 paper for Tables 2 to 13, Appendix A, Appendix B, Appendix D, and the text.
+The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for Tables 2 to 13, Appendix B, Appendix D and the text. For Appendix A, the cells, the caption and the note come from the main-estimates version of 2026-10-16. Revision 2 still prints an older Appendix A that pools all estimates. That older table does not use one main estimate per paper, program, subject and sample type, so the package does not reproduce it.
+
+The reference points of Figure 3 come from the package data. Revision 2 prints a Figure 3 that uses an older version of the dataset. The printed figure puts Chile in the panel "Developed countries" and SEF with the charter schools. It also shows a Toledo point with a cost, and it plots 226 rows of the database. `Output/Figures/Figure3_Cost-Savings-and-Learning-Gains.png` corrects these points and plots only the 66 main estimates with a cost.
 
 ### Logs
 **Warning: the Stata logs in `Logs/` hold the serial number of your Stata license. Do not publish the folder `Logs/`.** The zip file does not hold a `Logs/` folder, and the file `.gitignore` keeps `Logs/` and all `.log` files out of the GitHub repository.
@@ -239,13 +241,13 @@ The text also cites numbers that need data outside the package, for example the 
 - numpy 1.24 or later (1.26.4 tested)
 - scipy 1.10 or later (1.13.1 tested)
 - openpyxl 3.1 or later (3.1.5 tested)
-- matplotlib 3.5 or later (3.9.2 tested), for Figure 1
+- matplotlib 3.5 or later (3.9.2 and 3.10.0 tested), for Figure 1
 
 `requirements.txt` lists these packages. Section 3 gives the install command.
 
 ### Runtime
 
-- The full run takes a few minutes or less on a laptop (about 15 seconds on the macOS test machine and about 3 minutes on the Windows test machine, with the preflight).
+- The full run takes a few minutes or less on a laptop. With the preflight, it takes about 20 to 25 seconds on the macOS test machine and about 3 minutes on the Windows test machine.
 - Memory use is small.
 
 ---

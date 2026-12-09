@@ -272,7 +272,7 @@ def check_figures():
 
 
 # ---------------------------------------------------------------------------
-# Figure 3 points (from the check of 9.Check-Tables.py in the coauthor's package)
+# 5. Figure 3 points
 # ---------------------------------------------------------------------------
 
 TEXT_FIELDS = ("panel", "PPPtype")
