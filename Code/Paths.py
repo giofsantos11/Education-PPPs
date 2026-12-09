@@ -3,9 +3,8 @@
 The master script passes the project root in REPRO_DIR. When a script is run
 by hand, the root is the parent of the Code folder.
 
-The outputs go to Output/: the tables to Output/Tables, the figures to
-Output/Figures and the text numbers to Output/ itself. The file names are in
-helpers/output_files.json.
+The tables go to Output/Tables and the figures to Output/Figures. The file
+names are in helpers/output_files.json.
 """
 import json
 import os
@@ -28,4 +27,3 @@ for d in (TEMP_DIR, OUTPUT_DIR, TABLE_DIR, FIGURE_DIR, LOG_DIR):
 OUTPUT_FILES = json.loads((CODE_DIR / "helpers" / "output_files.json").read_text(encoding="utf-8"))
 TABLE_FILES = OUTPUT_FILES["tables"]
 FIGURE_FILES = OUTPUT_FILES["figures"]
-TEXT_NUMBERS_FILE = OUTPUT_DIR / OUTPUT_FILES["text_numbers"]

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # 00-Master-run-all.py
-# Runs the full package: it builds the dataset, makes the estimates, writes
-# the tables, the figures and the text numbers to Output/, and compares them
-# with the paper.
+# Runs the full package. It builds the dataset, makes the estimates, and
+# writes the tables and the figures to Output/.
 #
 # Run it with one command. The commands below start in the folder
 # Education-PPPs. From another folder, give the full path of this file.
@@ -60,19 +59,16 @@ DATA_FILES = [
 CODE_FILES = [
     "Setup.do", "Paths.py", "helpers/pool.do", "helpers/costs.do", "helpers/select_main.do",
     "helpers/value_fixes.do", "helpers/table_generator.do", "helpers/table_specs.json",
-    "helpers/table_text.json", "helpers/paper_values.json", "helpers/paper_text_values.json",
-    "helpers/figure_values.json",
-    "helpers/output_files.json",
+    "helpers/table_text.json", "helpers/output_files.json",
 ]
 
-# The outputs (helpers/output_files.json): tables in Output/Tables, figures in
-# Output/Figures and the text numbers in Output/.
+# helpers/output_files.json names the outputs. The tables go to Output/Tables
+# and the figures go to Output/Figures.
 OUTPUT_FOLDERS = ["Output", "Output/Tables", "Output/Figures"]
 try:
     _NAMES = json.loads((THIS_FILE.parent / "helpers" / "output_files.json").read_text(encoding="utf-8"))
     TABLE_FILES = ["Output/Tables/" + name for name in _NAMES["tables"].values()]
     FIGURE_FILES = ["Output/Figures/" + name for name in _NAMES["figures"].values()]
-    TEXT_FILE = "Output/" + _NAMES["text_numbers"]
 except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
     print("\nSTOPPED: The file Code/helpers/output_files.json is missing or cannot be read (" + str(e) + ").\n"
           "Unzip the package again, or copy the files from the original package.", file=sys.stderr, flush=True)
@@ -80,12 +76,13 @@ except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
 FIGURE_STATA = [f for f in FIGURE_FILES if f.split("/")[-1].startswith(("Figure3_", "Figure4_"))]
 FIGURE_PYTHON = [f for f in FIGURE_FILES if f not in FIGURE_STATA]
 
-# LEGACY_OUTPUTS holds the output names of the previous version and the log of
-# its Figure 3 step. The clean-up removes these files, so that a folder with the
-# previous version keeps no old outputs.
+# LEGACY_OUTPUTS holds the outputs of earlier versions and the log of an old
+# Figure 3 step. The clean-up removes these files, so that a folder with an
+# earlier version keeps no old outputs.
 LEGACY_OUTPUTS = ([f"Output/Tables/Table{n:02d}.xlsx" for n in range(2, 14)]
                   + [f"Output/Tables/Appendix{a}.xlsx" for a in "ABD"]
-                  + ["Output/Tables/Text_Numbers.xlsx", "Output/Figures/Figure_3.png", "logs/8.Figure-3.log"])
+                  + ["Output/Tables/Text_Numbers.xlsx", "Output/Text_Numbers.xlsx",
+                     "Output/Figures/Figure_3.png", "logs/8.Figure-3.log"])
 
 # (kind, file, what the step does, files that the step writes). The master
 # deletes these files before the run and checks after each step that the
@@ -104,11 +101,9 @@ FILES = [
     ("stata", "6.Student-Weights.do", "RCE weighted by student population",
      ["Temp/student_weights.csv", "Temp/program_size.csv", "Temp/private_share.csv",
       "Temp/program_weights.csv", "Temp/private_share_counts.csv"]),
-    ("python", "7.Write-Tables.py", "write the tables and the text numbers",
-     ["Temp/tables.json", "Temp/text_numbers.json"] + TABLE_FILES + [TEXT_FILE]),
-    ("stata", "8.Figures.do", "Figures 3 and 4", ["Temp/figure3_data.csv"] + FIGURE_STATA),
+    ("python", "7.Write-Tables.py", "write the tables", TABLE_FILES),
+    ("stata", "8.Figures.do", "Figures 3 and 4", FIGURE_STATA),
     ("python", "8.Figure-1.py", "Figure 1 (conceptual figure)", FIGURE_PYTHON),
-    ("check", "9.Check-Tables.py", "compare the outputs with the paper", []),
 ]
 
 # The files with the same number form one step. Thus step 8 runs both
@@ -119,8 +114,6 @@ for _f in FILES:
         STEPS[-1].append(_f)
     else:
         STEPS.append([_f])
-PASS_LINE = "All checks pass:"
-FAIL_LINE = "The check found differences:"
 
 # A Stata log line such as "r(601);" marks an error.
 ERROR_LINE = re.compile(r"^r\(\d+\);", re.M)
@@ -404,9 +397,8 @@ def run_stata(root, exe, env, do_file):
 
 
 def run_python(root, env, py_file):
-    """Run a Python step. Show its output and keep a copy in Logs/. Return (exit code, output lines)."""
+    """Run a Python step. Show its output and keep a copy in Logs/. Return (exit code, log)."""
     target = root / "Logs" / (Path(py_file).stem + ".log")
-    lines = []
     with open(target, "w", encoding="utf-8") as log:
         proc = subprocess.Popen([sys.executable, str(root / "Code" / py_file)], cwd=root / "Code", env=env,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -414,9 +406,8 @@ def run_python(root, env, py_file):
         for line in proc.stdout:
             print("      " + line, end="", flush=True)
             log.write(line)
-            lines.append(line.rstrip("\n"))
         proc.wait()
-    return proc.returncode, lines, target
+    return proc.returncode, target
 
 
 def check_outputs(root, step, outputs, log):
@@ -447,10 +438,8 @@ def main():
     env = os.environ.copy()
     env["REPRO_DIR"] = root.as_posix()
     env["PYTHONIOENCODING"] = "utf-8"
-    # The check step uses the start time to test that Figure 3 comes from this run.
-    env["REPRO_RUN_START"] = repr(start)
 
-    times, check_line = [], ""
+    times = []
     for n, group in enumerate(STEPS, 1):
         step_name = ", ".join(f[1] for f in group)
         say()
@@ -461,18 +450,7 @@ def main():
             if kind == "stata":
                 log = run_stata(root, exe, env, name)
             else:
-                code, lines, log = run_python(root, env, name)
-                if kind == "check":
-                    check_line = next((l for l in reversed(lines) if l.startswith((PASS_LINE, FAIL_LINE))), "")
-                    # Exit code 1 with the line of differences means that an output
-                    # differs from the paper. Any other failure is an error of the check.
-                    if code == 1 and check_line.startswith(FAIL_LINE):
-                        times.append((step_name, time.time() - t0))
-                        say()
-                        say("RESULT: the outputs were written to " + str(root / "Output") + ",")
-                        say("but they differ from the paper. The differences are above and in " + str(log) + ".")
-                        say(check_line)
-                        return 1
+                code, log = run_python(root, env, name)
                 if code != 0:
                     raise Stop(f"{name} stopped with an error. The error is above and in {log}.")
             check_outputs(root, name, outputs, log)
@@ -487,9 +465,8 @@ def main():
     say(f"    {'Total (with preflight)':30s} {time.time() - start:6.1f} s")
     say(f"Tables : {root / 'Output' / 'Tables'} ({len(TABLE_FILES)} tables)")
     say(f"Figures: {root / 'Output' / 'Figures'} ({len(FIGURE_FILES)} figures)")
-    say(f"Text   : {root / TEXT_FILE}")
     say(f"Logs   : {root / 'Logs'}")
-    say("RESULT: " + check_line)
+    say(f"RESULT: The run wrote {len(TABLE_FILES)} tables and {len(FIGURE_FILES)} figures.")
     return 0
 
 

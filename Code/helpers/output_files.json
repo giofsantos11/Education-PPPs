@@ -1,5 +1,5 @@
 {
- "about": "File names of the outputs. Tables go to Output/Tables, figures to Output/Figures and the text numbers to Output/. Each name starts with the exhibit number of the manuscript and continues with a short form of its caption. 00-Master-run-all.py, 7.Write-Tables.py, 8.Figure-1.py and 9.Check-Tables.py read the names from this file (the last three through Paths.py). 8.Figures.do writes the names of Figures 3 and 4 in its two graph export lines. If you change these two names here, change them in 8.Figures.do too.",
+ "about": "This file holds the file names of the outputs. The tables go to Output/Tables and the figures go to Output/Figures. Each name starts with the exhibit number of the manuscript and continues with a short form of its caption. 00-Master-run-all.py, 7.Write-Tables.py and 8.Figure-1.py read the names from this file (the last two through Paths.py). 8.Figures.do writes the names of Figures 3 and 4 in its two graph export lines. If you change these two names here, change them in 8.Figures.do too.",
  "tables": {
   "Table 2": "Table2_Effect-Sizes-on-Test-Scores.xlsx",
   "Table 3": "Table3_RCE-of-Charter-Schools-and-Voucher-Programs.xlsx",
@@ -17,7 +17,6 @@
   "Appendix B": "AppendixB_RCE-by-Country-and-Program.xlsx",
   "Appendix D": "AppendixD_Share-of-Private-Provision-by-Country.xlsx"
  },
- "text_numbers": "Text_Numbers.xlsx",
  "figures": {
   "Figure 1": "Figure1_Conceptual-Gains-from-Competition.png",
   "Figure 3": "Figure3_Cost-Savings-and-Learning-Gains.png",
