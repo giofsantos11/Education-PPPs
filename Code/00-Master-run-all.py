@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # 00-Master-run-all.py
 # Runs the full package: it builds the dataset, makes the estimates, writes
-# the tables and the text numbers, and draws Figure 3. Then it compares the
-# outputs with the paper.
+# the tables, the figures and the text numbers to Output/, and compares them
+# with the paper.
 #
 # Run it with one command. The commands below start in the folder
 # Education-PPPs. From another folder, give the full path of this file.
@@ -35,6 +35,7 @@ if sys.version_info < MIN_PYTHON:
 
 import glob
 import importlib
+import json
 import os
 import re
 import shutil
@@ -46,7 +47,7 @@ from pathlib import Path
 THIS_FILE = Path(__file__).resolve()
 
 # Python packages and the lowest versions that requirements.txt allows.
-PACKAGES = [("pandas", "2.0"), ("numpy", "1.24"), ("scipy", "1.10"), ("openpyxl", "3.1")]
+PACKAGES = [("pandas", "2.0"), ("numpy", "1.24"), ("scipy", "1.10"), ("openpyxl", "3.1"), ("matplotlib", "3.5")]
 
 # The files in Data/ that the code reads.
 DATA_FILES = [
@@ -61,17 +62,23 @@ CODE_FILES = [
     "helpers/value_fixes.do", "helpers/table_generator.do", "helpers/table_specs.json",
     "helpers/table_text.json", "helpers/paper_values.json", "helpers/paper_text_values.json",
     "helpers/figure_values.json",
+    "helpers/output_files.json",
 ]
 
-TABLE_FILES = [f"Output/Tables/Table{i:02d}.xlsx" for i in range(2, 14)] + [
-    "Output/Tables/AppendixA.xlsx", "Output/Tables/AppendixB.xlsx", "Output/Tables/AppendixD.xlsx"]
-TEXT_FILE = "Output/Tables/Text_Numbers.xlsx"
-FIGURE_FILE = "Output/Figures/Figure_3.png"
+# The outputs (helpers/output_files.json): tables in Output/Tables, figures in
+# Output/Figures and the text numbers in Output/.
+OUTPUT_FOLDERS = ["Output", "Output/Tables", "Output/Figures"]
+_NAMES = json.loads((THIS_FILE.parent / "helpers" / "output_files.json").read_text(encoding="utf-8"))
+TABLE_FILES = ["Output/Tables/" + name for name in _NAMES["tables"].values()]
+FIGURE_FILES = ["Output/Figures/" + name for name in _NAMES["figures"].values()]
+FIGURE_STATA = [f for f in FIGURE_FILES if f.split("/")[-1].startswith(("Figure3_", "Figure4_"))]
+FIGURE_PYTHON = [f for f in FIGURE_FILES if f not in FIGURE_STATA]
+TEXT_FILE = "Output/" + _NAMES["text_numbers"]
 
 # (kind, file, what the step does, files that the step writes). The master
 # deletes these files before the run and checks after each step that the
 # step wrote them. It deletes no other file.
-STEPS = [
+FILES = [
     ("stata", "1.Build-Dataset.do", "build the analysis dataset", ["Temp/Test Scores.dta"]),
     ("python", "2.Private-Share.py", "share of private provision by country and estimate",
      ["Temp/private_share_by_estimate.csv", "Temp/private_share_by_country.csv"]),
@@ -86,10 +93,19 @@ STEPS = [
       "Temp/program_weights.csv", "Temp/private_share_counts.csv"]),
     ("python", "7.Write-Tables.py", "write the tables and the text numbers",
      ["Temp/tables.json", "Temp/text_numbers.json"] + TABLE_FILES + [TEXT_FILE]),
-    ("stata", "8.Figure-3.do", "draw Figure 3 (cost savings and effect sizes of the main estimates)",
-     ["Temp/figure3_data.csv", FIGURE_FILE]),
+    ("stata", "8.Figures.do", "Figures 3 and 4", ["Temp/figure3_data.csv"] + FIGURE_STATA),
+    ("python", "8.Figure-1.py", "Figure 1 (conceptual figure)", FIGURE_PYTHON),
     ("check", "9.Check-Tables.py", "compare the outputs with the paper", []),
 ]
+
+# The files with the same number form one step. Thus step 8 runs both
+# 8.Figures.do and 8.Figure-1.py, in the order of FILES.
+STEPS = []
+for _f in FILES:
+    if STEPS and STEPS[-1][0][1].split(".")[0] == _f[1].split(".")[0]:
+        STEPS[-1].append(_f)
+    else:
+        STEPS.append([_f])
 PASS_LINE = "All checks pass:"
 FAIL_LINE = "The check found differences:"
 
@@ -274,7 +290,7 @@ def check_packages(root):
 
 def check_files(root):
     missing = [f"Data/{f}" for f in DATA_FILES if not (root / "Data" / f).is_file()]
-    missing += [f"Code/{f}" for f in CODE_FILES + [s[1] for s in STEPS] if not (root / "Code" / f).is_file()]
+    missing += [f"Code/{f}" for f in CODE_FILES + [s[1] for s in FILES] if not (root / "Code" / f).is_file()]
     if missing:
         raise Stop("These files of the package are missing:\n    " + "\n    ".join(missing) + "\n"
                    "Unzip the package again, or copy the files from the original package.")
@@ -319,20 +335,19 @@ def check_stata(exe):
 def clean_outputs(root):
     """Remove the outputs of an earlier run, so that every output comes from this run.
 
-    The function removes only the files that the steps write (STEPS) and the
-    logs of the steps. Other files in Temp/, Output/Tables/, Output/Figures/ and
-    logs/ stay.
+    The function removes only the files that the steps write (FILES) and the
+    logs of the steps. Other files in Temp/, Output/ and Logs/ stay.
     """
-    for folder in ("Temp", "Output/Tables", "Output/Figures", "logs"):
+    for folder in ["Temp"] + OUTPUT_FOLDERS + ["Logs"]:
         try:
-            (root / folder).mkdir(parents=True, exist_ok=True)
+            (root / folder).mkdir(exist_ok=True)
         except OSError as e:
             raise Stop(f"The folder {root / folder} cannot be made ({e.strerror}).\n"
                        "The package folder must be writable. Copy the package to a folder where you can write.")
-    targets = [root / o for step in STEPS for o in step[3]]
-    for step in STEPS:
+    targets = [root / o for step in FILES for o in step[3]]
+    for step in FILES:
         stem = Path(step[1]).stem
-        targets += [root / "logs" / (stem + ".log"), root / "Code" / (stem + ".log"),
+        targets += [root / "Logs" / (stem + ".log"), root / "Code" / (stem + ".log"),
                     root / "Code" / (step[1].split(".")[0] + ".log")]
     for p in targets:
         if not p.exists():
@@ -344,7 +359,7 @@ def clean_outputs(root):
 
 
 def run_stata(root, exe, env, do_file):
-    code, logs = root / "Code", root / "logs"
+    code, logs = root / "Code", root / "Logs"
     # Stata names the batch log after the do-file. On some systems the name
     # stops at the first dot ("3.Pooled-Estimates.do" writes "3.log").
     names = [do_file.split(".")[0] + ".log", Path(do_file).stem + ".log"]
@@ -375,8 +390,8 @@ def run_stata(root, exe, env, do_file):
 
 
 def run_python(root, env, py_file):
-    """Run a Python step. Show its output and keep a copy in logs/. Return (exit code, output lines)."""
-    target = root / "logs" / (Path(py_file).stem + ".log")
+    """Run a Python step. Show its output and keep a copy in Logs/. Return (exit code, output lines)."""
+    target = root / "Logs" / (Path(py_file).stem + ".log")
     lines = []
     with open(target, "w", encoding="utf-8") as log:
         proc = subprocess.Popen([sys.executable, str(root / "Code" / py_file)], cwd=root / "Code", env=env,
@@ -401,7 +416,7 @@ def main():
         sys.stdout.reconfigure(errors="replace")
     start = time.time()
     root = project_dir()
-    say("Education PPPs: reproduction of the tables and Figure 3 of the paper")
+    say("Education PPPs: reproduction of the tables and figures of the paper")
     say(f"Project folder : {root}")
     say(f"Python         : {sys.version.split()[0]} ({sys.executable})")
 
@@ -422,37 +437,42 @@ def main():
     env["REPRO_RUN_START"] = repr(start)
 
     times, check_line = [], ""
-    for n, (kind, name, what, outputs) in enumerate(STEPS, 1):
+    for n, group in enumerate(STEPS, 1):
+        step_name = ", ".join(f[1] for f in group)
         say()
-        say(f"[{n}/{len(STEPS)}] {name}: {what}")
+        say(f"[{n}/{len(STEPS)}] {step_name}: " + "; ".join(f[2] for f in group))
         t0 = time.time()
-        if kind == "stata":
-            log = run_stata(root, exe, env, name)
-        else:
-            code, lines, log = run_python(root, env, name)
-            if kind == "check":
-                check_line = next((l for l in reversed(lines) if l.startswith((PASS_LINE, FAIL_LINE))), "")
-                if code == 1:
-                    times.append((name, time.time() - t0))
-                    say()
-                    say("RESULT: the run wrote the outputs to " + str(root / "Output" / "Tables") + ",")
-                    say("but they differ from the paper. The differences are above and in " + str(log) + ".")
-                    say(check_line)
-                    return 1
-            if code != 0:
-                raise Stop(f"{name} stopped with an error. The error is above and in {log}.")
-        check_outputs(root, name, outputs, log)
-        times.append((name, time.time() - t0))
-        say(f"      done in {times[-1][1]:.1f} s. Log: {log.relative_to(root)}")
+        logs = []
+        for kind, name, what, outputs in group:
+            if kind == "stata":
+                log = run_stata(root, exe, env, name)
+            else:
+                code, lines, log = run_python(root, env, name)
+                if kind == "check":
+                    check_line = next((l for l in reversed(lines) if l.startswith((PASS_LINE, FAIL_LINE))), "")
+                    if code == 1:
+                        times.append((step_name, time.time() - t0))
+                        say()
+                        say("RESULT: the outputs were written to " + str(root / "Output") + ",")
+                        say("but they differ from the paper. The differences are above and in " + str(log) + ".")
+                        say(check_line)
+                        return 1
+                if code != 0:
+                    raise Stop(f"{name} stopped with an error. The error is above and in {log}.")
+            check_outputs(root, name, outputs, log)
+            logs.append(str(log.relative_to(root)))
+        times.append((step_name, time.time() - t0))
+        say(f"      done in {times[-1][1]:.1f} s. Log: " + ", ".join(logs))
 
     say()
     say("Summary")
     for name, t in times:
-        say(f"    {name:24s} {t:6.1f} s")
-    say(f"    {'Total (with preflight)':24s} {time.time() - start:6.1f} s")
-    say(f"Tables : {root / 'Output' / 'Tables'} ({len(TABLE_FILES)} tables and {Path(TEXT_FILE).name})")
-    say(f"Figures: {root / 'Output' / 'Figures'} ({Path(FIGURE_FILE).name})")
-    say(f"Logs   : {root / 'logs'}")
+        say(f"    {name:30s} {t:6.1f} s")
+    say(f"    {'Total (with preflight)':30s} {time.time() - start:6.1f} s")
+    say(f"Tables : {root / 'Output' / 'Tables'} ({len(TABLE_FILES)} tables)")
+    say(f"Figures: {root / 'Output' / 'Figures'} ({len(FIGURE_FILES)} figures)")
+    say(f"Text   : {root / TEXT_FILE}")
+    say(f"Logs   : {root / 'Logs'}")
     say("RESULT: " + check_line)
     return 0
 
