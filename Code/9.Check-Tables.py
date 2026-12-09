@@ -1,6 +1,6 @@
 """9.Check-Tables.py: compare the outputs with the values that the paper prints.
 
-The script does four checks.
+The script does five checks.
 1. Table cells. It compares Temp/tables.json, which 7.Write-Tables.py writes,
    with helpers/paper_values.json cell by cell. A cell holds the printed lines
    of the cell joined by newlines. The check compares the full text of the
@@ -12,13 +12,16 @@ The script does four checks.
 3. Numbers in the text. It compares Temp/text_numbers.json with
    helpers/paper_text_values.json. Each number has a rule, for example
    "round to 1 decimal and compare with 1.7".
-4. Figure 3. It compares the points in Temp/figure3_data.csv, which
-   8.Figure-3.do writes, with helpers/figure_values.json. Each point must be
+4. Figures. It checks that each figure of helpers/output_files.json is in
+   Output/Figures/ and is a PNG file. The values that Figure 4 shows are
+   checked in step 3 (the leave-one-program-out numbers L1 to L9).
+5. Figure 3 points. It compares the points in Temp/figure3_data.csv, which
+   8.Figures.do writes, with helpers/figure_values.json. Each point must be
    in the file once, with the same panel and PPP type. The effect size can
    differ by at most 0.0005 and the cost saving by at most 1 dollar. The file
-   must hold no other point. The image Output/Figures/Figure_3.png must exist. When
-   the master script gives the start time of the run (REPRO_RUN_START), the
-   image must also be newer than that time.
+   must hold no other point. When the master script gives the start time of
+   the run (REPRO_RUN_START), the image of Figure 3 must also be newer than
+   that time.
 
 The "source" entries of the helper files name the version of the paper or of
 the data.
@@ -41,7 +44,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from Paths import BASE_DIR, CODE_DIR, FIG_DIR, TABLE_DIR, TEMP_DIR
+from Paths import BASE_DIR, CODE_DIR, FIGURE_DIR, FIGURE_FILES, TABLE_DIR, TABLE_FILES, TEMP_DIR
 
 MAX_SHOWN = 5  # The script prints the first differences of each table.
 PASS_LINE = "All checks pass:"
@@ -53,14 +56,14 @@ def cells(n):
 
 
 def show(cell):
-    """Return one printable line for a cell. The line joins the printed lines with " / "."""
+    """One printable line for a cell: the printed lines joined by " / "."""
     if cell is None:
         return "(no cell)"
     return '"' + str(cell).replace("\n", " / ") + '"'
 
 
 def label(rows, i, j):
-    """Return a short name for cell (i, j). The name gives the row and column numbers with their labels."""
+    """A short name for cell (i, j): row and column numbers with their labels."""
     row = rows[i] if i < len(rows) else []
     row_name = next((c.strip() for c in row[:2] if isinstance(c, str) and c.strip()), "")
     header = rows[0] if rows else []
@@ -107,10 +110,8 @@ def load(path, what):
 
 
 def file_name(key):
-    """Return the workbook name of a table. 7.Write-Tables.py uses the same name."""
-    if key.startswith("Table"):
-        return f"Table{int(key.split()[1]):02d}.xlsx"
-    return key.replace(" ", "") + ".xlsx"
+    """The workbook of a table, as 7.Write-Tables.py names it (helpers/output_files.json)."""
+    return TABLE_FILES[key]
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +165,7 @@ def check_workbooks(paper):
         try:
             ws = load_workbook(path, read_only=True).active
             rows = [[text(v) for v in r] for r in ws.iter_rows(values_only=True)]
-        except Exception as e:  # The check counts a missing or damaged workbook as a difference.
+        except Exception as e:  # A missing or damaged workbook is a failed check, not a crash.
             print(f"{key:11s} MISSING: {path} cannot be read ({e}).")
             continue
         problems = []
@@ -245,11 +246,35 @@ def check_text(made, paper):
 
 
 # ---------------------------------------------------------------------------
-# 4. Figure 3
+# 4. Figures
 # ---------------------------------------------------------------------------
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-# Panel and PPP type must be equal. The numbers have a tolerance.
+PNG_SIGNATURE = bytes([0x89]) + b"PNG" + bytes([0x0D, 0x0A, 0x1A, 0x0A])
+
+
+def check_figures():
+    ok = 0
+    for key, name in FIGURE_FILES.items():
+        path = FIGURE_DIR / name
+        try:
+            with open(path, "rb") as f:
+                is_png = f.read(8) == PNG_SIGNATURE
+        except OSError:
+            print(f"{key:11s} MISSING: {path} does not exist.")
+            continue
+        if is_png:
+            ok += 1
+            print(f"{key:11s} written ({name}, {path.stat().st_size // 1024} KB)")
+        else:
+            print(f"{key:11s} NOT A PNG FILE: {path}")
+    print(f"{ok} of {len(FIGURE_FILES)} figures are in Output/Figures.")
+    return ok, len(FIGURE_FILES)
+
+
+# ---------------------------------------------------------------------------
+# 5. Figure 3 points
+# ---------------------------------------------------------------------------
+
 TEXT_FIELDS = ("panel", "PPPtype")
 NUMBER_FIELDS = ("EffectsizeinSD", "cost_savings")
 SLACK = 1e-9  # The slack absorbs the float error of a value at the tolerance.
@@ -324,7 +349,7 @@ def check_figure_image(path, run_start):
     return []
 
 
-def check_figure(data_path, ref, image_path, run_start):
+def check_figure3_points(data_path, ref, image_path, run_start):
     """Return (points that agree, points of the reference, extra points, problems with the image)."""
     want = reference_points(ref)
     tol = ref["tolerance"]
@@ -388,8 +413,6 @@ def main():
                         help="points of Figure 3 that the package writes (default: Temp/figure3_data.csv)")
     parser.add_argument("--figure-values", default=str(CODE_DIR / "helpers" / "figure_values.json"),
                         help="reference points of Figure 3 (default: Code/helpers/figure_values.json)")
-    parser.add_argument("--figure-image", default=str(FIG_DIR / "Figure_3.png"),
-                        help="image of Figure 3 (default: Output/Figures/Figure_3.png)")
     args = parser.parse_args()
     # The master script gives the start time of the run in seconds since the epoch.
     start = os.environ.get("REPRO_RUN_START", "").strip()
@@ -410,19 +433,23 @@ def main():
     print("3. Numbers in the text (Temp/text_numbers.json against the paper)")
     t_ok, t_n = check_text(made_text, paper_text)
     print()
-    print("4. Figure 3 (Temp/figure3_data.csv against helpers/figure_values.json, and the image)")
-    f_ok, f_n, f_extra, f_image = check_figure(Path(args.figure), figure_ref, Path(args.figure_image), run_start)
+    print("4. Figures in Output/Figures/")
+    f_ok, f_n = check_figures()
+    print()
+    print("5. Figure 3 points (Temp/figure3_data.csv against helpers/figure_values.json, and the image)")
+    p_ok, p_n, p_extra, p_image = check_figure3_points(Path(args.figure), figure_ref,
+                                                       FIGURE_DIR / FIGURE_FILES["Figure 3"], run_start)
     print()
 
     parts = (f"{c_equal} of {c_total} table cells, {wb[0]} of {wb[1]} workbooks, {cap[0]} of {cap[1]} captions, "
-             f"{note[0]} of {note[1]} notes and {t_ok} of {t_n} text numbers agree with the paper, "
-             f"and {f_ok} of {f_n} points of Figure 3 agree with figure_values.json.")
-    if f_extra:
-        parts += f" The figure data also hold {f_extra} {'point' if f_extra == 1 else 'points'} that figure_values.json does not hold."
-    if f_image:
-        parts += " Figure 3: " + "; ".join(f_image) + "."
+             f"{note[0]} of {note[1]} notes and {t_ok} of {t_n} text numbers agree with the paper; "
+             f"{f_ok} of {f_n} figures written; {p_ok} of {p_n} points of Figure 3 agree with figure_values.json.")
+    if p_extra:
+        parts += f" The figure data also hold {p_extra} {'point' if p_extra == 1 else 'points'} that figure_values.json does not hold."
+    if p_image:
+        parts += " Figure 3: " + "; ".join(p_image) + "."
     passed = (c_diff == 0 and cap[0] == cap[1] and note[0] == note[1] and wb[0] == wb[1] and t_ok == t_n
-              and f_ok == f_n and f_extra == 0 and not f_image)
+              and f_ok == f_n and p_ok == p_n and p_extra == 0 and not p_image)
     print((PASS_LINE if passed else FAIL_LINE) + " " + parts)
     return 0 if passed else 1
 

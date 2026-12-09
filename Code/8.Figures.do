@@ -1,25 +1,36 @@
 /*******************************************************************************
-* 8.Figure-3.do: draw Figure 3, cost savings and effect sizes of the main estimates
+* 8.Figures.do: Figures 3 and 4 of the paper
 *
-* The figure plots the effect size of each main estimate against the cost
-* saving per student. The cost saving is the public cost minus the government
-* cost of the PPP, in 2017 US$ PPP, after helpers/costs.do. For papers 1 and
-* 12 (Andhra Pradesh and Dayton PACE), the PPP cost is the funder cost that the
-* database records.
+* Figure 3. Per-Student Cost Savings and Learning Gains of Charter Schools and
+*           Voucher Programs
+*           The figure plots the effect size of each main estimate against the
+*           cost saving per student. The cost saving is the public cost minus
+*           the government cost of the PPP, in 2017 US$ PPP, after
+*           helpers/costs.do. For papers 1 and 12 (Andhra Pradesh and Dayton
+*           PACE), the PPP cost is the funder cost that the database records.
+*           The sample is the sample of Table 3: the main estimates for the
+*           whole sample (sample type All, Male or Female) that have a cost.
+*           The file asserts that these points are the rows of
+*           Temp/main_selection.csv with an RCE. In the current data the
+*           figure has 66 points from 35 papers. The two panels split the
+*           points by IncomeClassification. Chile is in the low- and
+*           middle-income panel, as in Tables 2 and 3.
+* Figure 4. Leave-One-Program-Out Robustness Check
+*           The pooled RCE without each program in turn, with its 95 percent
+*           cluster-robust confidence interval. Data: Temp/leave_one_out.csv
+*           (5.Sensitivity.do).
 *
-* The sample is the sample of Table 3. It holds the main estimates for the
-* whole sample (sample type All, Male or Female) that have a cost. The file
-* asserts that these points are the rows of Temp/main_selection.csv with an
-* RCE. In the current data the figure has 66 points from 35 papers.
-*
-* The two panels split the points by IncomeClassification. Chile is in the
-* low- and middle-income panel, as in Tables 2 and 3.
-*
-* Inputs:  Temp/Test Scores.dta, Temp/main_selection.csv
-* Outputs: Output/Figures/Figure_3.png, Temp/figure3_data.csv
+* Inputs:  Temp/Test Scores.dta, Temp/main_selection.csv, Temp/leave_one_out.csv
+* Outputs: Output/Figures (the PNG files; the graph export lines hold the names,
+*          which must match helpers/output_files.json),
+*          Temp/figure3_data.csv (the points of Figure 3)
 *******************************************************************************/
 
 do "Setup.do"
+
+* ------------------------------------------------------------------------------
+* Figure 3
+* ------------------------------------------------------------------------------
 
 * This step reads Temp/main_selection.csv. It must not write the file again.
 global bw_write_log "0"
@@ -202,5 +213,46 @@ foreach p in 1 2 {
 graph combine fig3_p1 fig3_p2, cols(2) imargin(small) iscale(1) ///
     graphregion(color(white) lcolor(white) margin(small)) ///
     xsize(16) ysize(8) scheme(s2color) name(fig3, replace)
-graph export "${figures}/Figure_3.png", width(3200) replace
+graph export "${figures}/Figure3_Cost-Savings-and-Learning-Gains.png", width(3200) replace
 graph drop _all
+
+* Colors of Figure 4.
+local c_line  "26 71 111"     // leave-one-out estimates (navy)
+local c_ref   "144 53 59"     // full-sample estimate and its CI (maroon)
+
+* ------------------------------------------------------------------------------
+* Figure 4
+* ------------------------------------------------------------------------------
+import delimited using "${temp}/leave_one_out.csv", clear varnames(1) case(preserve) stringcols(1)
+foreach v in theta lci_95 uci_95 {
+    quietly summarize `v' if dropped == "(none)"
+    local full_`v' = r(mean)
+}
+drop if dropped == "(none)"
+
+* Programs ordered by the leave-one-out estimate, the lowest at the top.
+sort theta dropped
+gen order = _n
+local n = _N
+capture label drop prog
+forvalues i = 1/`n' {
+    label define prog `i' "`=dropped[`i']'", add
+}
+label values order prog
+
+* The program names use a small text size, so that the rows do not touch.
+twoway (rspike lci_95 uci_95 order, horizontal lcolor("`c_line'") lwidth(medthick)) ///
+       (scatter order theta, msymbol(O) mcolor("`c_line'") msize(medium)), ///
+       xline(1, lcolor(black) lpattern(solid) lwidth(thick)) ///
+       xline(`full_theta', lcolor("`c_ref'") lpattern(dash) lwidth(thick)) ///
+       xline(`full_lci_95' `full_uci_95', lcolor("`c_ref'") lpattern(shortdash) lwidth(medium)) ///
+       yscale(reverse range(0.6 `=`n' + 0.4')) ylabel(1(1)`n', valuelabel angle(0) labsize(vsmall) nogrid) ytitle("") ///
+       xlabel(1(0.2)2.2, format(%3.1f) labsize(medsmall) grid glcolor(gs14) glpattern(dash)) xscale(range(0.82 2.27)) ///
+       xtitle("Pooled RCE (program excluded), 95% cluster-robust CI", size(medsmall)) ///
+       title("Leave-one-program-out robustness", size(medlarge) color(black)) ///
+       subtitle("Solid line = parity (RCE = 1); dashed = full-sample pooled RCE; short-dashed = full-sample 95% CI", size(small)) ///
+       legend(off) graphregion(color(white)) plotregion(color(white)) xsize(16) ysize(9) ///
+       scheme(s2color)
+graph export "${figures}/Figure4_Leave-One-Program-Out.png", width(4000) replace
+
+display "Figures 3 and 4 saved in ${figures}"
