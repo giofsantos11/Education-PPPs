@@ -13,7 +13,9 @@ The script does five checks.
    helpers/paper_text_values.json. Each number has a rule, for example
    "round to 1 decimal and compare with 1.7".
 4. Figures. It checks that each figure of helpers/output_files.json is in
-   Output/Figures/ and is a PNG file. The values that Figure 4 shows are
+   Output/Figures/ and is a PNG file. When the master script gives the start
+   time of the run (REPRO_RUN_START), each figure must also be newer than that
+   time. The values that Figure 4 shows are
    checked in step 3 (the leave-one-program-out numbers L1 to L9).
 5. Figure 3 points. It compares the points in Temp/figure3_data.csv, which
    8.Figures.do writes, with helpers/figure_values.json. Each point must be
@@ -252,7 +254,7 @@ def check_text(made, paper):
 PNG_SIGNATURE = bytes([0x89]) + b"PNG" + bytes([0x0D, 0x0A, 0x1A, 0x0A])
 
 
-def check_figures():
+def check_figures(run_start):
     ok = 0
     for key, name in FIGURE_FILES.items():
         path = FIGURE_DIR / name
@@ -262,11 +264,14 @@ def check_figures():
         except OSError:
             print(f"{key:11s} MISSING: {path} does not exist.")
             continue
-        if is_png:
+        if not is_png:
+            print(f"{key:11s} NOT A PNG FILE: {path}")
+        # Some file systems store the time in steps of 2 seconds.
+        elif run_start is not None and path.stat().st_mtime < run_start - 2:
+            print(f"{key:11s} OLD: {name} is older than the start of this run.")
+        else:
             ok += 1
             print(f"{key:11s} written ({name}, {path.stat().st_size // 1024} KB)")
-        else:
-            print(f"{key:11s} NOT A PNG FILE: {path}")
     print(f"{ok} of {len(FIGURE_FILES)} figures are in Output/Figures.")
     return ok, len(FIGURE_FILES)
 
@@ -434,7 +439,7 @@ def main():
     t_ok, t_n = check_text(made_text, paper_text)
     print()
     print("4. Figures in Output/Figures/")
-    f_ok, f_n = check_figures()
+    f_ok, f_n = check_figures(run_start)
     print()
     print("5. Figure 3 points (Temp/figure3_data.csv against helpers/figure_values.json, and the image)")
     p_ok, p_n, p_extra, p_image = check_figure3_points(Path(args.figure), figure_ref,
