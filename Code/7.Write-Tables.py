@@ -24,7 +24,11 @@ Rules for the cells:
 - Confidence intervals: theta +/- t(0.975, papers - 1) x SE.
 - A dagger marks fewer than four degrees of freedom (Tables 6, 12 and 13).
 """
+import datetime
+import io
 import json
+import re
+import zipfile
 
 import pandas as pd
 from openpyxl import Workbook
@@ -316,12 +320,33 @@ def write_text_numbers(items, path):
                "(helpers/paper_text_values.json)."])
     for col, width in zip("ABC", (6, 70, 34)):
         ws.column_dimensions[col].width = width
-    wb.save(path)
+    save_workbook(wb, path)
 
 
 # ---------------------------------------------------------------------------
 # Excel output
 # ---------------------------------------------------------------------------
+
+# openpyxl writes the time of the save into each workbook: in the document
+# properties and in the dates of the parts of the file. save_workbook writes a
+# fixed time instead, so a run that gives the same values gives the same files.
+FIXED_TIME = datetime.datetime(2026, 12, 10)
+
+
+def save_workbook(wb, path):
+    buf = io.BytesIO()
+    wb.save(buf)
+    stamp = FIXED_TIME.strftime("%Y-%m-%dT%H:%M:%SZ").encode()
+    with zipfile.ZipFile(buf) as src, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":
+                data = re.sub(rb"(<dcterms:(?:created|modified)[^>]*>)[^<]*", rb"\g<1>" + stamp, data)
+            part = zipfile.ZipInfo(info.filename, date_time=FIXED_TIME.timetuple()[:6])
+            part.compress_type = zipfile.ZIP_DEFLATED
+            part.external_attr = info.external_attr
+            dst.writestr(part, data)
+
 
 def write_xlsx(key, rows, path):
     wb = Workbook()
@@ -354,7 +379,7 @@ def write_xlsx(key, rows, path):
     widths = [26, 30] + [18] * 6
     for j in range(max(len(r) for r in rows)):
         ws.column_dimensions[chr(65 + j)].width = widths[j] if j < len(widths) else 18
-    wb.save(path)
+    save_workbook(wb, path)
 
 
 def file_name(key):
