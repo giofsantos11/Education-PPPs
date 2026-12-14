@@ -1,5 +1,5 @@
 {
- "source": "Values as printed in the paper. Tables 2 to 13, Appendix B and Appendix D come from '6_Private Delivery October 2026_revised 2 (clean).docx' (revised 2, 2026-10-20). Appendix A comes from '6_Private Delivery - main estimates (clean).docx' (2026-10-16). Revised 2 still prints an older Appendix A that pools all estimates. That table does not follow the method of the paper (one main estimate per paper, program, subject and sample type), so the package checks Appendix A against the main-estimates paper. Cells use the format of Temp/tables.json: printed lines joined by newlines, N_e and N_p for the subscripts, and an empty string for a cell that continues a vertical merge. 'captions' and 'notes' hold the exact caption and note of each table, from the same version of the paper as its cells.",
+ "source": "Values as printed in the paper. Tables 2 to 13, Appendix A, Appendix B and Appendix D come from '6_Private Delivery October 2026_revised 3 (tracked).docx' (revised 3, with the tracked changes accepted). Cells use the format of Temp/tables.json: printed lines joined by newlines, N_e and N_p for the subscripts, and an empty string for a cell that continues a vertical merge. 'captions' and 'notes' hold the exact caption and note of each table, from the same version of the paper as its cells.",
  "tables": {
   "Table 2": [
    [
