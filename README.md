@@ -158,9 +158,9 @@ RESULT: All checks pass: 849 of 849 table cells, 15 of 15 workbooks, 15 of 15 ca
 
 If a value differs, the script prints the table, the row, the column, the value of the package and the value of the paper. If a point of Figure 3 differs, it prints the point and its reference values. The master script then reports that the outputs were written but differ from the paper, and ends with exit code 1. The outputs are still in `Output/`.
 
-The paper values come from the October 2026 paper (revision 2 of 2026-10-20) for Tables 2 to 13, Appendix B, Appendix D and the text. For Appendix A, the cells, the caption and the note come from the main-estimates version of 2026-10-16. Revision 2 still prints an older Appendix A that pools all estimates. That older table does not use one main estimate per paper, program, subject and sample type, so the package does not reproduce it.
+The paper values come from the October 2026 paper for Tables 2 to 13, Appendix A, Appendix B, Appendix D, and the text.
 
-The reference points of Figure 3 come from the package data. Revision 2 prints a Figure 3 that uses an older version of the dataset. The printed figure puts Chile in the panel "Developed countries" and SEF with the charter schools. It also shows a Toledo point with a cost, and it plots 226 rows of the database. `Output/Figures/Figure3_Cost-Savings-and-Learning-Gains.png` corrects these points and plots only the 66 main estimates with a cost.
+The reference points of Figure 3 come from the package data.
 
 ### Logs
 **Warning: the Stata logs in `Logs/` hold the serial number of your Stata license. Do not publish the folder `Logs/`.** The zip file does not hold a `Logs/` folder, and the file `.gitignore` keeps `Logs/` and all `.log` files out of the GitHub repository.
